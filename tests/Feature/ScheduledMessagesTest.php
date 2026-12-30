@@ -192,6 +192,20 @@ class ScheduledMessagesTest extends TestCase
         $this->assertCount(0, $this->runMessages());
     }
 
+    public function test_a_customer_from_the_form_gets_that_sites_message(): void
+    {
+        $site = \App\Models\Site::create(['slug' => 'rule-site', 'name_en' => 'Rule site', 'name_ar' => 'Rule site']);
+        $other = \App\Models\Site::create(['slug' => 'other-site', 'name_en' => 'Other site', 'name_ar' => 'Other site']);
+        app(\App\Http\Services\PhoneNumberService::class)->create([
+            'name' => 'Form Person', 'gender' => 'male', 'phone' => '900000009', 'country_code' => '+963',
+            'dob' => '1990-03-10', 'job' => 'student', 'feedback' => 'good',
+        ], $site);
+        $this->rule('on_day', 0, ['site_id' => $site->id, 'message' => 'Right site {name}']);
+        $this->rule('on_day', 0, ['site_id' => $other->id, 'message' => 'Wrong site']);
+
+        $this->assertSame(['Right site Form Person'], $this->runMessages());
+    }
+
     public function test_admin_can_create_and_edit_rules(): void
     {
         $this->actingAs(User::factory()->create(['role' => 'admin']));
