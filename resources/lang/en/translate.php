@@ -76,5 +76,40 @@ return [
 
     'no_account' => "Don't have an account?",
     'sign_up_here' => "Sign up here",
-    'follow_us' => 'Follow us'
+    'follow_us' => 'Follow us',
+
+    // Customer form
+    'customer_form_title' => 'Tell us about your visit',
+    'age_years' => 'Age: :age',
+    'job' => 'Job',
+    'job_other' => 'Your job',
+    'feedback' => 'How was your visit?',
+    'feedback_note' => 'What can we do better?',
+    'choose' => 'Choose',
+    'send' => 'Send',
+    'field_required' => 'This field is required.',
+    'phone_invalid' => 'Enter the 9 digits of the number without the leading zero.',
+    'dob_invalid' => 'Enter a valid date of birth.',
+    'jobs' => [
+        'student' => 'Student',
+        'engineer' => 'Engineer',
+        'doctor' => 'Doctor',
+        'teacher' => 'Teacher',
+        'employee' => 'Employee',
+        'business_owner' => 'Business owner',
+        'other' => 'Other',
+    ],
+    'feedback_options' => [
+        'excellent' => 'Excellent',
+        'very_good' => 'Very good',
+        'good' => 'Good',
+        'intermediate' => 'Intermediate',
+    ],
+
+    // Page after the customer form
+    'thank_you' => 'Thank you!',
+    'follow_intro' => 'Open our Instagram and Facebook pages and like them to continue.',
+    'like_on_instagram' => 'Like us on Instagram',
+    'like_on_facebook' => 'Like us on Facebook',
+    'continue' => 'Continue',
 ];

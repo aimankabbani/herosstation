@@ -75,5 +75,40 @@ return [
     'no_account' => "لا تملك حساب؟",
     'sign_up_here' => "سجل هنا",
 
-    "follow_us" => 'تابعنا'
+    "follow_us" => 'تابعنا',
+
+    // Customer form
+    'customer_form_title' => 'أخبرنا عن زيارتك',
+    'age_years' => 'العمر: :age',
+    'job' => 'المهنة',
+    'job_other' => 'اكتب مهنتك',
+    'feedback' => 'كيف كانت زيارتك؟',
+    'feedback_note' => 'ما الذي يمكننا تحسينه؟',
+    'choose' => 'اختر',
+    'send' => 'إرسال',
+    'field_required' => 'هذا الحقل مطلوب.',
+    'phone_invalid' => 'أدخل الرقم من 9 خانات بدون الصفر في البداية.',
+    'dob_invalid' => 'أدخل تاريخ ميلاد صحيح.',
+    'jobs' => [
+        'student' => 'طالب',
+        'engineer' => 'مهندس',
+        'doctor' => 'طبيب',
+        'teacher' => 'مدرّس',
+        'employee' => 'موظف',
+        'business_owner' => 'صاحب عمل',
+        'other' => 'أخرى',
+    ],
+    'feedback_options' => [
+        'excellent' => 'ممتاز',
+        'very_good' => 'جيد جداً',
+        'good' => 'جيد',
+        'intermediate' => 'متوسط',
+    ],
+
+    // Page after the customer form
+    'thank_you' => 'شكراً لك!',
+    'follow_intro' => 'افتح صفحتينا على إنستغرام وفيسبوك واضغط إعجاب للمتابعة.',
+    'like_on_instagram' => 'تابعنا على إنستغرام',
+    'like_on_facebook' => 'أعجبني على فيسبوك',
+    'continue' => 'متابعة',
 ];

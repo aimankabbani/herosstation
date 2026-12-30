@@ -12,6 +12,7 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Filament\Tables\Actions\BulkAction;
 use Filament\Notifications\Notification;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 
@@ -77,15 +78,30 @@ class PhoneNumbersResource extends Resource
                     ->label('Date of Birth')
                     ->date(),
 
+                Tables\Columns\TextColumn::make('age')
+                    ->state(fn (PhoneNumbers $record) => $record->date_of_birth
+                        ? Carbon::parse($record->date_of_birth)->age
+                        : null),
+
                 Tables\Columns\TextColumn::make('phone')
                     ->label('Phone Number')
                     ->searchable()
                     ->sortable(),
 
-                Tables\Columns\TextColumn::make('hall.name_ar')
-                    ->label('Hall')
+                Tables\Columns\TextColumn::make('site.name_ar')
+                    ->label('Site')
                     ->badge()
                     ->sortable(),
+
+                Tables\Columns\TextColumn::make('job')
+                    ->formatStateUsing(fn (string $state, PhoneNumbers $record) => $state === 'other'
+                        ? $record->job_other
+                        : __("translate.jobs.$state")),
+
+                Tables\Columns\TextColumn::make('feedback')
+                    ->formatStateUsing(fn (string $state) => __("translate.feedback_options.$state"))
+                    ->description(fn (PhoneNumbers $record) => $record->feedback_note)
+                    ->wrap(),
 
                 Tables\Columns\TextColumn::make('occurrence_count')
                     ->label('Occurrence')
@@ -96,9 +112,11 @@ class PhoneNumbersResource extends Resource
                     ->dateTime(),
             ])
             ->filters([
-                Tables\Filters\SelectFilter::make('hall_id')
-                    ->label('Hall')
-                    ->relationship('hall', 'name_en'),
+                Tables\Filters\SelectFilter::make('site_id')
+                    ->label('Site')
+                    ->relationship('site', 'name_en'),
+                Tables\Filters\SelectFilter::make('feedback')
+                    ->options(fn () => __('translate.feedback_options')),
             ])
             ->actions([
                 // Tables\Actions\EditAction::make(),

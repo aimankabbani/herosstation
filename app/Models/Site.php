@@ -15,6 +15,7 @@ class Site extends Model
         'name_en',
         'name_ar',
         'slug',
+        'customer_slug',
         'domain',
         'path_prefix',
         'logo_path',
@@ -34,6 +35,19 @@ class Site extends Model
     ];
 
     protected $appends = ['phone_number', 'facebook', 'instagram'];
+
+    protected static function booted(): void
+    {
+        // Every new site gets its own customer form address.
+        static::creating(function (Site $site) {
+            $site->customer_slug = $site->customer_slug ?: strtolower($site->slug);
+        });
+    }
+
+    public function getLocalNameAttribute()
+    {
+        return app()->getLocale() === 'ar' ? $this->name_ar : $this->name_en;
+    }
 
     public function pages()
     {

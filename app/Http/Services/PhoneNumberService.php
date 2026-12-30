@@ -3,12 +3,13 @@
 namespace App\Http\Services;
 
 use App\Models\PhoneNumbers;
+use App\Models\Site;
 use Carbon\Carbon;
 
 class PhoneNumberService
 {
 
-    public function create(array $data): PhoneNumbers
+    public function create(array $data, Site $site): PhoneNumbers
     {
         $countryCode = $data['country_code'] ?? '+963';
         $phone = preg_replace('/\D/', '', $data['phone']);
@@ -19,38 +20,36 @@ class PhoneNumberService
 
         $fullNumber = $countryCode . $phone;
 
-        $alreadyAddedToday = PhoneNumbers::where('phone', $fullNumber)
-            ->where('hall_id', $data['hall_id'])
-            ->whereDate('created_at', Carbon::today())
-            ->exists();
-
-        if ($alreadyAddedToday) {
-            throw new \Exception(__('phone.already_added_today'));
-        }
-
-        $record = PhoneNumbers::where('phone', $fullNumber)
-            ->where('hall_id', $data['hall_id'])
-            ->first();
-
-        if ($record) {
-            $record->update([
-                'name' => $data['name'],
-                'gender' => $data['gender'],
-                'date_of_birth' => $data['dob'],
-                'occurrence_count' => $record->occurrence_count + 1,
-            ]);
-
-            return $record;
-        }
-
-        return PhoneNumbers::create([
-            'phone' => $fullNumber,
-            'hall_id' => $data['hall_id'],
+        $details = [
             'name' => $data['name'],
             'gender' => $data['gender'],
             'date_of_birth' => $data['dob'],
-            'occurrence_count' => 1,
-        ]);
+            'job' => $data['job'],
+            'job_other' => $data['job_other'] ?? null,
+            'feedback' => $data['feedback'],
+            'feedback_note' => $data['feedback_note'] ?? null,
+        ];
+
+        $record = PhoneNumbers::where('phone', $fullNumber)
+            ->where('site_id', $site->id)
+            ->first();
+
+        if (!$record) {
+            return PhoneNumbers::create($details + [
+                'phone' => $fullNumber,
+                'site_id' => $site->id,
+                'occurrence_count' => 1,
+            ]);
+        }
+
+        // Sending the form twice on the same day counts as one visit.
+        if (!$record->updated_at?->isToday()) {
+            $details['occurrence_count'] = $record->occurrence_count + 1;
+        }
+
+        $record->update($details);
+
+        return $record;
     }
 
     public function loadReportData($filter, $page = 1, $count = 10)

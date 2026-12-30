@@ -36,10 +36,9 @@ Route::group([
     Route::post('/contact/send', [ContactController::class, 'send'])->name('contact.send');
 
     Route::prefix('customer')->group(function () {
-        Route::get('/bowling-station', [PhoneNumberController::class, 'bowlingStation'])->name('bowling-station.index');
-        Route::get('/carting-station', [PhoneNumberController::class, 'cartingStation'])->name('carting-station.index');
-        Route::get('/space-planet', [PhoneNumberController::class, 'spacecStation'])->name('space-station.index');
-        Route::post('/bowling-station', [PhoneNumberController::class, 'create'])->name('phone.store');
+        Route::get('/{station}', [PhoneNumberController::class, 'show'])->name('customer.form');
+        Route::post('/{station}', [PhoneNumberController::class, 'store'])->middleware('throttle:20,1')->name('customer.store');
+        Route::get('/{station}/follow', [PhoneNumberController::class, 'follow'])->name('customer.follow');
     });
 
     Route::middleware(['web'])->group(function () {

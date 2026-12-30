@@ -45,6 +45,13 @@ class SiteResource extends Resource
                                     ->required()
                                     ->unique(ignoreRecord: true),
 
+                                Forms\Components\TextInput::make('customer_slug')
+                                    ->label('Customer form address')
+                                    ->prefix('/ar/customer/')
+                                    ->alphaDash()
+                                    ->unique(ignoreRecord: true)
+                                    ->helperText('The QR code opens this address. Changing it breaks codes that are already printed.'),
+
                                 Forms\Components\TextInput::make('domain')
                                     ->nullable(),
 
@@ -144,6 +151,12 @@ class SiteResource extends Resource
 
                 Tables\Columns\TextColumn::make('slug')
                     ->sortable(),
+
+                Tables\Columns\TextColumn::make('customer_slug')
+                    ->label('Customer form')
+                    ->url(fn (Site $record) => $record->customer_slug
+                        ? route('customer.form', ['locale' => 'ar', 'station' => $record->customer_slug])
+                        : null, shouldOpenInNewTab: true),
 
                 Tables\Columns\TextColumn::make('phone_number')
                     ->label('Phone'),
