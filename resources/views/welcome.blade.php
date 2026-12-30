@@ -1,6 +1,6 @@
 @extends('layouts.main')
 
-@section('hero_title', $heroTitle ?? 'Welcome to Heores Stations')
+@section('hero_title', $heroTitle ?? 'Welcome to Heroes Stations')
 
 @section('style')
 <style>

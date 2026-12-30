@@ -37,7 +37,7 @@
                             alt="{{ $slide->name }}">
 
                         <div class="carousel-caption d-flex align-items-center justify-content-center">
-                            <h1>{{ $slide->name ?? 'Welcome to Heores Stations' }}</h1>
+                            <h1>{{ $slide->name ?? 'Welcome to Heroes Stations' }}</h1>
                         </div>
                     </div>
                     @endforeach
@@ -55,7 +55,7 @@
         </section>
         @else
         <section class="hero">
-            <h1>@yield('hero_title', 'Welcome to Heores Stations')</h1>
+            <h1>@yield('hero_title', 'Welcome to Heroes Stations')</h1>
         </section>
         @endif
 
