@@ -13,11 +13,12 @@ class MessageRule extends Model
     public const ON_DAY = 'on_day';
     public const AFTER = 'after';
 
-    protected $fillable = ['name', 'timing', 'days', 'send_time', 'site_id', 'message', 'active'];
+    protected $fillable = ['name', 'timing', 'days', 'send_time', 'site_id', 'message', 'template_id', 'template_values', 'active'];
 
     protected $casts = [
         'days' => 'integer',
         'active' => 'boolean',
+        'template_values' => 'array',
     ];
 
     public function site()
@@ -80,11 +81,6 @@ class MessageRule extends Model
         $start = $now->copy()->setTimeFromTimeString($this->send_time);
 
         return $now->gte($start) && $now->lt($start->copy()->addHours(config('messages.catch_up_hours')));
-    }
-
-    public function textFor(PhoneNumbers $customer): string
-    {
-        return trim(str_replace('{name}', trim((string) $customer->name), $this->message));
     }
 
     public function timingLabel(): string

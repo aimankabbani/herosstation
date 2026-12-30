@@ -40,6 +40,7 @@ class MessageLogResource extends Resource
                         MessageLog::FAILED => 'danger',
                         default => 'gray',
                     }),
+                Tables\Columns\TextColumn::make('error')->label('Problem')->wrap(),
                 Tables\Columns\TextColumn::make('attempts'),
                 Tables\Columns\TextColumn::make('sent_at')
                     ->dateTime()

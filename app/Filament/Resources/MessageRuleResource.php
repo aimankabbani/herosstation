@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Forms\WhatsAppTemplateFields;
 use App\Filament\Resources\MessageRuleResource\Pages;
 use App\Models\MessageRule;
 use Filament\Forms;
@@ -66,12 +67,14 @@ class MessageRuleResource extends Resource
                 ->placeholder('All sites')
                 ->visible(fn () => MessageRule::canFilterBySite()),
 
+            ...WhatsAppTemplateFields::make(),
+
             Forms\Components\Textarea::make('message')
-                ->label('Message')
-                ->helperText('Write {name} where the customer\'s name should appear.')
+                ->label('Text of the template')
+                ->helperText('Only a note for you. Customers get the text that was approved in Wevlix, so changing it here changes nothing for them.')
                 ->rows(5)
                 ->maxLength(1000)
-                ->required()
+                ->dehydrateStateUsing(fn (?string $state) => $state ?? '')
                 ->columnSpanFull(),
 
             Forms\Components\Toggle::make('active')
@@ -107,7 +110,15 @@ class MessageRuleResource extends Resource
                         ->distinct()
                         ->count('phone')),
 
-                Tables\Columns\ToggleColumn::make('active'),
+                Tables\Columns\TextColumn::make('template_id')
+                    ->label('Template')
+                    ->formatStateUsing(fn () => 'Set')
+                    ->badge()
+                    ->color('success')
+                    ->placeholder('Missing'),
+
+                Tables\Columns\ToggleColumn::make('active')
+                    ->disabled(fn (MessageRule $record) => ! $record->template_id),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),

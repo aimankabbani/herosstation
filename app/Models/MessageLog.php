@@ -10,7 +10,7 @@ class MessageLog extends Model
     public const SENT = 'sent';
     public const FAILED = 'failed';
 
-    protected $fillable = ['message_rule_id', 'phone', 'name', 'birthday_on', 'status', 'attempts', 'sent_at'];
+    protected $fillable = ['message_rule_id', 'phone', 'name', 'birthday_on', 'status', 'provider_message_id', 'error', 'attempts', 'sent_at'];
 
     protected $casts = [
         'attempts' => 'integer',

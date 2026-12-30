@@ -4,13 +4,16 @@ namespace Tests\Feature;
 
 use App\Filament\Resources\MessageRuleResource\Pages\CreateMessageRule;
 use App\Filament\Resources\MessageRuleResource\Pages\EditMessageRule;
-use App\Http\Services\NabdaService;
+use App\Filament\Resources\PhoneNumbersResource\Pages\ListPhoneNumbers;
 use App\Models\MessageLog;
 use App\Models\MessageRule;
 use App\Models\PhoneNumbers;
 use App\Models\User;
+use Filament\Forms\Components\Repeater;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -18,29 +21,20 @@ class ScheduledMessagesTest extends TestCase
 {
     use DatabaseTransactions;
 
-    /** @var object records messages instead of sending them */
-    private object $whatsapp;
+    private const TEMPLATE = '9d095bb0-c342-4a3c-8397-a09d646ccffd';
+
+    /** What the fake Wevlix answers; nothing leaves the machine. */
+    private int $status = 202;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->whatsapp = new class extends NabdaService {
-            public array $messages = [];
-            public bool $works = true;
-
-            public function __construct()
-            {
-            }
-
-            public function sendMessage($to, $message)
-            {
-                $this->messages[] = [$to, $message];
-
-                return $this->works ? new \stdClass() : null;
-            }
-        };
-        $this->app->instance(NabdaService::class, $this->whatsapp);
+        Http::preventStrayRequests();
+        Http::fake(['https://api.wevlix.com/v1/messages/template' => fn () => $this->status === 202
+            ? Http::response(['success' => true, 'data' => ['messageId' => 'msg-1', 'status' => 'queued']], 202)
+            : Http::response(['success' => false, 'error' => ['message' => 'Not allowed']], $this->status)]);
+        config(['services.wevlix.key' => 'test-key', 'services.wevlix.sending' => true]);
 
         MessageRule::query()->delete();
         PhoneNumbers::query()->delete();
@@ -64,15 +58,22 @@ class ScheduledMessagesTest extends TestCase
     {
         return MessageRule::create($extra + [
             'name' => "$timing $days", 'timing' => $timing, 'days' => $days,
-            'send_time' => '10:00', 'message' => "$timing $days {name}", 'active' => true,
+            'send_time' => '10:00', 'message' => '', 'active' => true,
+            'template_id' => self::TEMPLATE, 'template_values' => ["$timing $days {name}"],
         ]);
+    }
+
+    /** @return array<array{string, string}> phone and first value of every request so far */
+    private function sent(): array
+    {
+        return Http::recorded()->map(fn ($pair) => [$pair[0]['to'], $pair[0]['variables'][0] ?? ''])->values()->all();
     }
 
     private function runMessages(): array
     {
         $this->artisan('messages:send-scheduled')->assertSuccessful();
 
-        return array_column($this->whatsapp->messages, 1);
+        return array_column($this->sent(), 1);
     }
 
     public function test_each_rule_sends_its_own_text_on_the_right_day(): void
@@ -93,7 +94,7 @@ class ScheduledMessagesTest extends TestCase
             ['+963900000001', 'before 5 Test Person'],
             ['+963900000001', 'on_day 0 Test Person'],
             ['+963900000001', 'after 2 Test Person'],
-        ], $this->whatsapp->messages);
+        ], $this->sent());
     }
 
     public function test_it_works_across_the_new_year(): void
@@ -159,14 +160,17 @@ class ScheduledMessagesTest extends TestCase
     {
         $this->rule('on_day');
         $this->customer('1990-03-10');
-        $this->whatsapp->works = false;
+        $this->status = 403;
 
         foreach (range(1, 5) as $_) {
             $this->runMessages();
         }
 
-        $this->assertCount(3, $this->whatsapp->messages);
+        $this->assertCount(3, $this->sent());
         $this->assertSame(MessageLog::FAILED, MessageLog::first()->status);
+        $this->assertSame('HTTP 403: Not allowed', MessageLog::first()->error);
+        $ids = Http::recorded()->map(fn ($pair) => $pair[0]['clientMessageId'])->unique();
+        $this->assertCount(1, $ids, 'a retry must reuse its id');
     }
 
     public function test_nothing_is_sent_when_off_inactive_or_dry_run(): void
@@ -200,8 +204,8 @@ class ScheduledMessagesTest extends TestCase
             'name' => 'Form Person', 'gender' => 'male', 'phone' => '900000009', 'country_code' => '+963',
             'dob' => '1990-03-10', 'job' => 'student', 'feedback' => 'good',
         ], $site);
-        $this->rule('on_day', 0, ['site_id' => $site->id, 'message' => 'Right site {name}']);
-        $this->rule('on_day', 0, ['site_id' => $other->id, 'message' => 'Wrong site']);
+        $this->rule('on_day', 0, ['site_id' => $site->id, 'template_values' => ['Right site {name}']]);
+        $this->rule('on_day', 0, ['site_id' => $other->id, 'template_values' => ['Wrong site']]);
 
         $this->assertSame(['Right site Form Person'], $this->runMessages());
     }
@@ -211,16 +215,17 @@ class ScheduledMessagesTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => 'admin']));
 
         Livewire::test(CreateMessageRule::class)
-            ->fillForm(['name' => 'Week', 'timing' => 'before', 'days' => 0, 'send_time' => '10:00', 'message' => 'Hi'])
+            ->fillForm(['name' => 'Week', 'timing' => 'before', 'days' => 0, 'send_time' => '10:00', 'template_id' => 'birthday'])
             ->call('create')
-            ->assertHasFormErrors(['days'])
-            ->fillForm(['days' => 7])
+            ->assertHasFormErrors(['days', 'template_id'])
+            ->fillForm(['days' => 7, 'template_id' => self::TEMPLATE])
             ->call('create')
             ->assertHasNoFormErrors();
 
         $rule = MessageRule::sole();
         $this->assertFalse($rule->active);
         $this->assertSame(7, $rule->days);
+        $this->assertSame(['{name}'], $rule->template_values);
 
         Livewire::test(EditMessageRule::class, ['record' => $rule->id])
             ->fillForm(['timing' => 'on_day'])
@@ -230,5 +235,72 @@ class ScheduledMessagesTest extends TestCase
 
         $this->get('/admin/message-rules')->assertOk()->assertSee('Week');
         $this->get('/admin/message-logs')->assertOk();
+    }
+
+    public function test_the_request_matches_the_wevlix_api(): void
+    {
+        $this->rule('on_day', 0, ['template_values' => ['{name}', 'cake']]);
+        $this->customer('1990-03-10', '+963 0900 000 001')->update(['name' => "Two  \n Lines"]);
+
+        $this->runMessages();
+
+        Http::assertSent(fn ($request) => $request->method() === 'POST'
+            && $request->hasHeader('X-API-Key', 'test-key')
+            && $request['to'] === '+963900000001'
+            && $request['templateId'] === self::TEMPLATE
+            && $request['variables'] === ['Two Lines', 'cake']);
+        $this->assertSame('msg-1', MessageLog::sole()->provider_message_id);
+    }
+
+    public function test_nothing_is_sent_without_a_template_key_or_switch(): void
+    {
+        $rule = $this->rule('on_day', 0, ['template_id' => null]);
+        $this->customer('1990-03-10');
+        $this->assertCount(0, $this->runMessages());
+
+        $rule->update(['template_id' => self::TEMPLATE]);
+        config(['services.wevlix.sending' => false]);
+        $this->assertCount(0, $this->runMessages());
+        config(['services.wevlix.sending' => true, 'services.wevlix.key' => null]);
+        $this->assertCount(0, $this->runMessages());
+        $this->assertSame(0, MessageLog::count());
+    }
+
+    public function test_bulk_button_sends_once_per_phone_and_respects_the_switch(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        Repeater::fake();
+        $customers = [$this->customer(null), $this->customer(null, '+9630900000001', 2), $this->customer(null, '+963900000002')];
+        $send = fn () => Livewire::test(ListPhoneNumbers::class)->callTableBulkAction('sendBulkMessage', $customers, [
+            'template_id' => self::TEMPLATE, 'template_values' => [['value' => 'Hi {name}']],
+        ])->assertHasNoTableBulkActionErrors();
+
+        config(['services.wevlix.sending' => false]);
+        $send()->assertNotified('WhatsApp sending is off');
+        $this->assertCount(0, $this->sent());
+
+        config(['services.wevlix.sending' => true]);
+        $send()->assertNotified();
+        $this->assertEqualsCanonicalizing([
+            ['+963900000001', 'Hi Test Person'],
+            ['+963900000002', 'Hi Test Person'],
+        ], $this->sent());
+    }
+
+    public function test_the_test_command_reports_real_delivery(): void
+    {
+        Sleep::fake();
+        $status = ['status' => 'failed', 'failureCode' => 'X1', 'failureReason' => 'Country', 'executionMode' => 'live'];
+        Http::fake(['https://api.wevlix.com/v1/messages/msg-1' => function () use (&$status) {
+            return Http::response(['success' => true, 'data' => $status]);
+        }]);
+        $command = 'whatsapp:test +963900000001 ' . self::TEMPLATE . ' Test';
+
+        $this->artisan($command)->expectsOutput('Not delivered. X1 Country')->assertFailed();
+        $status = ['status' => 'delivered', 'executionMode' => 'sandbox'];
+        $this->artisan($command)->assertFailed();
+        $status = ['status' => 'delivered', 'executionMode' => 'live'];
+        $this->artisan($command)->expectsOutput('Delivered.')->assertSuccessful();
+        $this->artisan('whatsapp:test 0900000001 ' . self::TEMPLATE)->assertFailed();
     }
 }

@@ -3,7 +3,8 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\PhoneNumbersResource\Pages;
-use App\Http\Services\NabdaService;
+use App\Filament\Forms\WhatsAppTemplateFields;
+use App\Http\Services\WevlixService;
 use App\Models\PhoneNumbers;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -126,19 +127,28 @@ class PhoneNumbersResource extends Resource
                 Tables\Actions\DeleteBulkAction::make(),
                 BulkAction::make('sendBulkMessage')
                     ->label('Send Bulk Message')
-                    ->form([
-                        Forms\Components\Textarea::make('message')
-                            ->label('Message')
-                            ->required()
-                    ])
+                    ->form(WhatsAppTemplateFields::make())
                     ->action(function (Collection $records, array $data) {
-                        $msgs = app(NabdaService::class);
+                        $wevlix = app(WevlixService::class);
 
-                        $msgs->sendBulk($records, $data['message']);
+                        if (! $wevlix->canSendToCustomers()) {
+                            Notification::make()
+                                ->title('WhatsApp sending is off')
+                                ->body('Nothing was sent. WEVLIX_API_KEY and WEVLIX_SENDING_ENABLED must be set in .env.')
+                                ->danger()
+                                ->send();
+
+                            return;
+                        }
+
+                        set_time_limit(0);
+                        $result = $wevlix->sendBulk($records, $data['template_id'], $data['template_values'] ?? []);
 
                         Notification::make()
-                            ->title('Bulk messages sent successfully!')
-                            ->success()
+                            ->title("Accepted by Wevlix: {$result['accepted']}, failed: {$result['failed']}")
+                            ->body($result['error'] ?? 'Delivery can take a few minutes. See Message Logs in Wevlix.')
+                            ->status($result['failed'] ? 'warning' : 'success')
+                            ->persistent()
                             ->send();
                     })
                     ->requiresConfirmation()

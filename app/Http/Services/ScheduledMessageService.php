@@ -9,7 +9,7 @@ use Carbon\CarbonInterface;
 
 class ScheduledMessageService
 {
-    public function __construct(private NabdaService $whatsapp)
+    public function __construct(private WevlixService $whatsapp)
     {
     }
 
@@ -23,7 +23,7 @@ class ScheduledMessageService
         $totals = ['sent' => 0, 'failed' => 0, 'would_send' => 0];
 
         foreach (MessageRule::where('active', true)->get() as $rule) {
-            if (! $rule->isDue($now)) {
+            if (! $rule->template_id || ! $rule->isDue($now)) {
                 continue;
             }
 
@@ -43,13 +43,19 @@ class ScheduledMessageService
                     continue;
                 }
 
-                // sendBulk cleans the phone number; a null result means the message was not accepted.
-                $results = $this->whatsapp->sendBulk(collect([$customer]), $rule->textFor($customer));
-                $sent = collect($results)->filter()->isNotEmpty();
+                $result = $this->whatsapp->sendTemplate(
+                    $customer->phone,
+                    $rule->template_id,
+                    WevlixService::valuesFor($customer, $rule->template_values ?? []),
+                    $this->clientMessageId($log),
+                );
+                $sent = $result['accepted'];
 
                 $log->update([
                     'status' => $sent ? MessageLog::SENT : MessageLog::FAILED,
                     'sent_at' => $sent ? now() : null,
+                    'provider_message_id' => $result['message_id'],
+                    'error' => $result['error'],
                 ]);
                 $totals[$sent ? 'sent' : 'failed']++;
             }
@@ -94,11 +100,14 @@ class ScheduledMessageService
         return $claimed ? $log->refresh() : null;
     }
 
-    /** Same clean-up as NabdaService::sendBulk, so one person is one number. */
+    /** The same for every attempt, so a retry after a lost answer is not a second message. */
+    private function clientMessageId(MessageLog $log): string
+    {
+        return 'birthday-' . sha1("$log->message_rule_id|$log->phone|$log->birthday_on|$log->created_at");
+    }
+
     private function phone(PhoneNumbers $customer): string
     {
-        $phone = str_replace(' ', '', (string) $customer->phone);
-
-        return str_starts_with($phone, '+9630') ? '+963' . substr($phone, 5) : $phone;
+        return WevlixService::phone($customer->phone);
     }
 }

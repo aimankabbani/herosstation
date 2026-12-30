@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Http\Services\ScheduledMessageService;
+use App\Http\Services\WevlixService;
 use Illuminate\Console\Command;
 
 class SendScheduledMessages extends Command
@@ -11,12 +12,18 @@ class SendScheduledMessages extends Command
 
     protected $description = 'Send the birthday WhatsApp messages that are due now';
 
-    public function handle(ScheduledMessageService $messages): int
+    public function handle(ScheduledMessageService $messages, WevlixService $wevlix): int
     {
         $dryRun = (bool) $this->option('dry-run');
 
         if (! $dryRun && ! config('messages.enabled')) {
             $this->warn('Scheduled messages are off. Set SCHEDULED_MESSAGES_ENABLED=true to turn them on.');
+
+            return self::SUCCESS;
+        }
+
+        if (! $dryRun && ! $wevlix->canSendToCustomers()) {
+            $this->warn('WhatsApp sending is off. Set WEVLIX_API_KEY and WEVLIX_SENDING_ENABLED=true to turn it on.');
 
             return self::SUCCESS;
         }

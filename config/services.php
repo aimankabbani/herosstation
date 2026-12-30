@@ -31,4 +31,12 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // WhatsApp messages. The key belongs in .env only.
+    'wevlix' => [
+        'key' => env('WEVLIX_API_KEY'),
+        'url' => env('WEVLIX_BASE_URL', 'https://api.wevlix.com'),
+        // Messages to customers stay off until this is set to true on the live server.
+        'sending' => (bool) env('WEVLIX_SENDING_ENABLED', false),
+    ],
+
 ];
