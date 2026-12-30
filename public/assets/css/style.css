@@ -282,10 +282,6 @@ section {
 }
 
 @media (max-width: 768px) {
-    .nav-links {
-        display: none;
-    }
-
     .theme-toggle {
         position: absolute;
         right: 20px;
@@ -426,4 +422,24 @@ section {
 
 [dir="ltr"] .modal-content {
     text-align: left;
+}
+
+
+/* Large faded word behind section titles; always one line so it stays centred */
+.watermark {
+    font-size: 5rem;
+    letter-spacing: 0.3em;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+@media (max-width: 768px) {
+    .watermark {
+        font-size: 9vw;
+        letter-spacing: 0.1em;
+    }
+}
+
+main {
+    overflow-x: clip;
 }

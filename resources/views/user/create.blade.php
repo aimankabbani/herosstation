@@ -51,9 +51,9 @@
 @endsection
 @section('content')
 
-<div class="d-flex justify-content-center align-items-center vh-100 bg-light">
+<div class="d-flex justify-content-center align-items-center min-vh-100 py-3 bg-light">
 
-    <div class="card shadow p-4" style="width: 400px;">
+    <div class="card shadow p-4" style="width: 100%; max-width: 400px;">
 
         {{-- Logo --}}
         <div class="text-center mb-4">

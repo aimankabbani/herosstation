@@ -1,11 +1,15 @@
-<header class="header">
+<header class="header" data-dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
     <!-- Logo -->
     <a href="/" class="logo d-flex align-items-center pt-1">
         <img src="{{ url(asset('assets/images/logo.png')) }}" width="200" height="100" alt="Logo">
     </a>
 
-    <nav class="nav">
-        <ul class="nav-links mb-0 d-flex align-items-center gap-1">
+    <button type="button" class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false" aria-controls="mainNav">
+        <span></span><span></span><span></span>
+    </button>
+
+    <nav class="nav" id="mainNav">
+        <ul class="nav-links mb-0">
 
             @guest
             <li class="nav-item">
@@ -26,7 +30,7 @@
                 <a class="nav-link dropdown-toggle text-white"
                     href="#"
                     role="button"
-                    data-bs-toggle="dropdown">
+                    data-bs-toggle="dropdown" data-bs-display="static">
                     👤 {{ auth()->user()->name }}
                 </a>
                 <ul class="dropdown-menu dropdown-menu-end">
@@ -61,7 +65,7 @@
             @endphp
             <!-- Language Switcher -->
             <li class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle text-white" href="#" role="button" data-bs-toggle="dropdown">
+                <a class="nav-link dropdown-toggle text-white" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static">
                     {{ strtoupper(app()->getLocale()) }}
                 </a>
                 <ul class="dropdown-menu dropdown-menu-end">
@@ -82,7 +86,7 @@
         <div class="divider"></div>
 
         <a href='https://wa.me/+963987040707'
-            class="phone" target="_blank" rel="noopener">
+            class="phone" dir="ltr" target="_blank" rel="noopener">
             <svg class="phone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" stroke-linejoin="round">
                 <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
@@ -140,6 +144,28 @@
 
 
 <script>
+    (function() {
+        const header = document.querySelector('.header');
+        const toggle = document.getElementById('navToggle');
+
+        function setMenu(open) {
+            header.classList.toggle('nav-open', open);
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+
+        toggle.addEventListener('click', () => setMenu(!header.classList.contains('nav-open')));
+
+        // Close after choosing an item (dropdown toggles keep the menu open) or tapping outside
+        document.addEventListener('click', e => {
+            const link = e.target.closest('#mainNav a');
+            if (!header.contains(e.target) || (link && !link.classList.contains('dropdown-toggle'))) setMenu(false);
+        });
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') setMenu(false);
+        });
+    })();
+
     function ajaxForm(id, url) {
         document.getElementById(id).onsubmit = async function(e) {
             e.preventDefault();

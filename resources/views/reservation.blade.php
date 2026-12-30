@@ -6,7 +6,7 @@
 
 <section class="py-5">
     <div class="container">
-        <div class="card p-4 shadow-sm" style="border-radius:10px; max-width:500px; margin:auto;">
+        <div class="card p-4 shadow-sm" style="border-radius:10px; max-width:500px; margin:auto; text-align:start;">
             <h4 class="fw-bold mb-3 text-yellow" >{{ __('translate.reserve_now') }}</h4>
 
             <form id="reserveForm">

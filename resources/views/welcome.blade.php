@@ -171,7 +171,8 @@
     });
 </script>
 <script>
-    window.addEventListener('load', function() {
+    // Not 'load': that waits for every picture, which leaves phones on a blank screen
+    document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('page-loader').classList.add('hidden');
     });
 </script>
