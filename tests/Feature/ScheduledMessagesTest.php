@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Filament\Resources\MessageRuleResource\Pages\CreateMessageRule;
 use App\Filament\Resources\MessageRuleResource\Pages\EditMessageRule;
+use App\Filament\Resources\MessageRuleResource\Pages\ListMessageRules;
 use App\Filament\Resources\PhoneNumbersResource\Pages\ListPhoneNumbers;
 use App\Models\MessageLog;
 use App\Models\MessageRule;
@@ -30,6 +31,7 @@ class ScheduledMessagesTest extends TestCase
     {
         parent::setUp();
 
+        Sleep::fake();
         Http::preventStrayRequests();
         Http::fake(['https://api.wevlix.com/v1/messages/template' => fn () => $this->status === 202
             ? Http::response(['success' => true, 'data' => ['messageId' => 'msg-1', 'status' => 'queued']], 202)
@@ -190,7 +192,7 @@ class ScheduledMessagesTest extends TestCase
     public function test_a_site_rule_never_reaches_other_customers(): void
     {
         $site = \App\Models\Site::firstOrCreate(['slug' => 'test-site'], ['name_en' => 'Test', 'name_ar' => 'Test']);
-        $this->rule('on_day', 0, ['site_id' => $site->id]);
+        $this->rule('on_day', 0, ['conditions' => ['sites' => [$site->id]]]);
         $this->customer('1990-03-10');
 
         $this->assertCount(0, $this->runMessages());
@@ -204,10 +206,167 @@ class ScheduledMessagesTest extends TestCase
             'name' => 'Form Person', 'gender' => 'male', 'phone' => '900000009', 'country_code' => '+963',
             'dob' => '1990-03-10', 'job' => 'student', 'feedback' => 'good',
         ], $site);
-        $this->rule('on_day', 0, ['site_id' => $site->id, 'template_values' => ['Right site {name}']]);
-        $this->rule('on_day', 0, ['site_id' => $other->id, 'template_values' => ['Wrong site']]);
+        $this->rule('on_day', 0, ['conditions' => ['sites' => [$site->id]], 'template_values' => ['Right site {name}']]);
+        $this->rule('on_day', 0, ['conditions' => ['sites' => [$other->id]], 'template_values' => ['Wrong site']]);
 
         $this->assertSame(['Right site Form Person'], $this->runMessages());
+    }
+
+    /** @return array<string> names of the customers that match the conditions */
+    private function matching(array $conditions): array
+    {
+        return (new MessageRule(['conditions' => $conditions]))->audience(now('Asia/Damascus'))
+            ->orderBy('id')->pluck('name')->all();
+    }
+
+    private function person(string $name, array $answers): PhoneNumbers
+    {
+        static $number = 100;
+
+        return PhoneNumbers::forceCreate($answers + ['name' => $name, 'phone' => '+963900000' . $number++, 'hall_id' => 1]);
+    }
+
+    public function test_every_answer_can_be_a_condition_and_conditions_combine(): void
+    {
+        $site = \App\Models\Site::create(['slug' => 'cond-site', 'name_en' => 'Cond', 'name_ar' => 'Cond']);
+        $this->person('A', [
+            'site_id' => $site->id, 'gender' => 'male', 'job' => 'student', 'feedback' => 'good',
+            'date_of_birth' => '2009-03-10', 'occurrence_count' => 3, 'created_at' => '2027-01-31 21:30:00',
+        ]);
+        $this->person('B', [
+            'gender' => 'female', 'job' => 'other', 'job_other' => 'Baker 100%', 'feedback' => 'intermediate',
+            'feedback_note' => 'Too loud', 'date_of_birth' => '2009-03-11', 'created_at' => '2027-01-31 20:30:00',
+        ]);
+        $this->person('C', []);
+
+        $this->assertSame(['A', 'B', 'C'], $this->matching([]));
+        $this->assertSame(['A', 'B', 'C'], $this->matching(['jobs' => [], 'name' => '', 'age_from' => null]));
+        $this->assertSame(['A'], $this->matching(['sites' => [(string) $site->id]]));
+        $this->assertSame(['B'], $this->matching(['genders' => ['female']]));
+        $this->assertSame(['A', 'B'], $this->matching(['jobs' => ['student', 'other']]));
+        $this->assertSame(['B'], $this->matching(['feedback' => ['intermediate']]));
+        $this->assertSame(['B'], $this->matching(['job_other' => '100%']));
+        $this->assertSame([], $this->matching(['job_other' => 'B_ker']));
+        $this->assertSame(['B'], $this->matching(['feedback_note' => 'loud']));
+        $this->assertSame(['A'], $this->matching(['visits_from' => 2]));
+        // A turns 18 today, B tomorrow, and C has no date of birth.
+        $this->assertSame(['A'], $this->matching(['age_from' => 18]));
+        $this->assertSame(['B'], $this->matching(['age_to' => 17]));
+        $this->assertSame(['A', 'B'], $this->matching(['age_from' => 0]));
+        // 21:30 UTC is already 1 February in Damascus.
+        $this->assertSame(['A'], $this->matching(['signed_up_from' => '2027-02-01', 'signed_up_until' => '2027-02-01']));
+        $this->assertSame(['B'], $this->matching(['signed_up_until' => '2027-01-31']));
+        $this->assertSame([], $this->matching(['jobs' => ['student'], 'genders' => ['female']]));
+    }
+
+    public function test_a_date_rule_sends_once_to_each_matching_person(): void
+    {
+        $rule = $this->rule('on_day', 0, [
+            'based_on' => 'date', 'send_on' => '2027-03-10', 'conditions' => ['jobs' => ['student']],
+        ]);
+        $this->person('Student', ['job' => 'student']);
+        $this->person('Doctor', ['job' => 'doctor']);
+
+        $this->at('2027-03-09 10:00');
+        $this->assertCount(0, $this->runMessages());
+        $this->at('2027-03-10 10:00');
+        $this->assertSame(['on_day 0 Student'], $this->runMessages());
+
+        // Moving the date does not write to the same person again.
+        $rule->update(['send_on' => '2027-03-12']);
+        $this->at('2027-03-12 10:00');
+        $this->assertCount(1, $this->runMessages());
+    }
+
+    public function test_sign_up_rules_follow_the_sign_up_day(): void
+    {
+        $this->rule('after', 2, ['based_on' => 'sign_up']);
+        $this->person('Late evening', ['created_at' => '2027-03-07 21:30:00']); // 8 March in Damascus
+        $this->person('Day before', ['created_at' => '2027-03-07 20:30:00']);
+
+        $this->assertSame(['after 2 Late evening'], $this->runMessages());
+    }
+
+    public function test_a_welcome_goes_out_right_after_signing_up_and_only_once(): void
+    {
+        $this->rule('on_day', 0, ['based_on' => 'sign_up']);
+        $this->person('Old', ['created_at' => '2027-03-01 08:00:00']);
+        $this->at('2027-03-10 23:58');
+        $this->customer(null);
+        $this->at('2027-03-11 00:03');
+        $this->assertSame(['on_day 0 Test Person'], $this->runMessages());
+
+        // The same person at another site, weeks later.
+        $this->at('2027-04-01 15:00');
+        $this->customer(null, '+963900000001', 2);
+        $this->assertCount(1, $this->runMessages());
+    }
+
+    public function test_switching_off_stops_a_run_that_is_going(): void
+    {
+        $rule = $this->rule('on_day', 0, ['based_on' => 'date', 'send_on' => '2027-03-10']);
+        $this->person('One', []);
+        $this->person('Two', []);
+        Sleep::whenFakingSleep(fn () => $rule->update(['active' => false]));
+
+        $this->assertCount(1, $this->runMessages());
+    }
+
+    public function test_admin_sees_the_reach_before_switching_on(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        Repeater::fake();
+        $this->person('One', ['job' => 'student']);
+        $this->person('Two', ['job' => 'student']);
+        $this->person('Three', ['job' => 'doctor']);
+
+        Livewire::test(CreateMessageRule::class)
+            ->assertSee('3 customers match now.')
+            ->fillForm(['name' => 'Students', 'based_on' => 'date', 'send_on' => '2027-03-12', 'send_time' => '10:00',
+                'conditions' => ['jobs' => ['student']], 'template_id' => self::TEMPLATE,
+                'template_values' => [['value' => '{name}']]])
+            ->assertSee('2 customers match now.')
+            ->assertSee('$0.20')
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $rule = MessageRule::sole();
+        $this->assertFalse((bool) $rule->active);
+        $this->assertSame(['jobs' => ['student']], $rule->conditions);
+        $this->assertSame('2027-03-12', $rule->send_on);
+
+        Livewire::test(ListMessageRules::class)
+            ->mountTableAction('switchOn', $rule)
+            ->assertSee('2 customers match now.')
+            ->callMountedTableAction();
+        $this->assertTrue($rule->refresh()->active);
+
+        // Same people: stays on. Other people: goes off until it is checked again.
+        Livewire::test(EditMessageRule::class, ['record' => $rule->id])
+            ->fillForm(['name' => 'Renamed'])->call('save')->assertHasNoFormErrors();
+        $this->assertTrue($rule->refresh()->active);
+        Livewire::test(EditMessageRule::class, ['record' => $rule->id])
+            ->fillForm(['conditions' => ['jobs' => []]])->call('save')->assertHasNoFormErrors()
+            ->assertNotified('The rule was switched off');
+        $this->assertFalse($rule->refresh()->active);
+    }
+
+    public function test_a_range_can_be_open_on_one_side(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        Repeater::fake();
+        $form = fn (array $conditions) => Livewire::test(CreateMessageRule::class)->fillForm([
+            'name' => 'Range', 'template_id' => self::TEMPLATE, 'template_values' => [['value' => 'x']],
+            'conditions' => $conditions,
+        ])->call('create');
+
+        $form(['age_to' => 17])->assertHasNoFormErrors();
+        $form(['age_from' => 18])->assertHasNoFormErrors();
+        $form(['signed_up_until' => '2027-03-01'])->assertHasNoFormErrors();
+        $form(['age_from' => 30, 'age_to' => 9])->assertHasFormErrors(['conditions.age_to']);
+        $form(['age_from' => 9, 'age_to' => 30])->assertHasNoFormErrors();
+        $form(['signed_up_from' => '2027-03-02', 'signed_up_until' => '2027-03-01'])
+            ->assertHasFormErrors(['conditions.signed_up_until']);
     }
 
     public function test_admin_can_create_and_edit_rules(): void
@@ -224,6 +383,7 @@ class ScheduledMessagesTest extends TestCase
 
         $rule = MessageRule::sole();
         $this->assertFalse($rule->active);
+        $this->assertSame('birthday', $rule->based_on);
         $this->assertSame(7, $rule->days);
         $this->assertSame(['{name}'], $rule->template_values);
 

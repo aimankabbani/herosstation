@@ -32,7 +32,9 @@ class MessageLogResource extends Resource
                 Tables\Columns\TextColumn::make('rule.name')->label('Message'),
                 Tables\Columns\TextColumn::make('name')->label('Customer')->searchable(),
                 Tables\Columns\TextColumn::make('phone')->searchable(),
-                Tables\Columns\TextColumn::make('birthday_on')->label('Birthday')->date(),
+                Tables\Columns\TextColumn::make('occasion')
+                    ->label('For')
+                    ->formatStateUsing(fn (string $state) => $state === 'once' ? 'One time' : "Birthday $state"),
                 Tables\Columns\TextColumn::make('status')
                     ->badge()
                     ->color(fn (string $state) => match ($state) {

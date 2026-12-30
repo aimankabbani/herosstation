@@ -6,6 +6,7 @@ use App\Models\MessageLog;
 use App\Models\MessageRule;
 use App\Models\PhoneNumbers;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Sleep;
 
 class ScheduledMessageService
 {
@@ -27,18 +28,23 @@ class ScheduledMessageService
                 continue;
             }
 
-            $birthday = $rule->birthdayFor($now)->toDateString();
+            $occasion = $rule->occasion($now);
             $customers = $rule->customersFor($now)->orderBy('id')->get()
                 ->filter(fn (PhoneNumbers $c) => $this->phone($c) !== '')
                 ->unique(fn (PhoneNumbers $c) => $this->phone($c));
 
             foreach ($customers as $customer) {
                 if ($dryRun) {
-                    $totals['would_send'] += $this->canSend($rule, $customer, $birthday) ? 1 : 0;
+                    $totals['would_send'] += $this->canSend($rule, $customer, $occasion) ? 1 : 0;
                     continue;
                 }
 
-                $log = $this->claim($rule, $customer, $birthday);
+                // Switching a rule off also stops a long run that is already going.
+                if (! MessageRule::whereKey($rule->id)->where('active', true)->exists()) {
+                    break;
+                }
+
+                $log = $this->claim($rule, $customer, $occasion);
                 if (! $log) {
                     continue;
                 }
@@ -58,15 +64,16 @@ class ScheduledMessageService
                     'error' => $result['error'],
                 ]);
                 $totals[$sent ? 'sent' : 'failed']++;
+                Sleep::for(100)->milliseconds();
             }
         }
 
         return $totals;
     }
 
-    private function canSend(MessageRule $rule, PhoneNumbers $customer, string $birthday): bool
+    private function canSend(MessageRule $rule, PhoneNumbers $customer, string $occasion): bool
     {
-        $log = $rule->logs()->where('phone', $this->phone($customer))->where('birthday_on', $birthday)->first();
+        $log = $rule->logs()->where('phone', $this->phone($customer))->where('occasion', $occasion)->first();
 
         return ! $log || $this->canRetry($log);
     }
@@ -77,10 +84,10 @@ class ScheduledMessageService
     }
 
     /** Record the message before sending it, so that two runs can never send it twice. */
-    private function claim(MessageRule $rule, PhoneNumbers $customer, string $birthday): ?MessageLog
+    private function claim(MessageRule $rule, PhoneNumbers $customer, string $occasion): ?MessageLog
     {
         $log = MessageLog::createOrFirst(
-            ['message_rule_id' => $rule->id, 'phone' => $this->phone($customer), 'birthday_on' => $birthday],
+            ['message_rule_id' => $rule->id, 'phone' => $this->phone($customer), 'occasion' => $occasion],
             ['name' => $customer->name, 'status' => MessageLog::PENDING, 'attempts' => 1],
         );
 
@@ -103,7 +110,7 @@ class ScheduledMessageService
     /** The same for every attempt, so a retry after a lost answer is not a second message. */
     private function clientMessageId(MessageLog $log): string
     {
-        return 'birthday-' . sha1("$log->message_rule_id|$log->phone|$log->birthday_on|$log->created_at");
+        return 'birthday-' . sha1("$log->message_rule_id|$log->phone|$log->occasion|$log->created_at");
     }
 
     private function phone(PhoneNumbers $customer): string

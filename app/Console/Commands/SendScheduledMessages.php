@@ -10,7 +10,7 @@ class SendScheduledMessages extends Command
 {
     protected $signature = 'messages:send-scheduled {--dry-run : Count the messages that are due without sending them}';
 
-    protected $description = 'Send the birthday WhatsApp messages that are due now';
+    protected $description = 'Send the WhatsApp messages of every active rule that is due now';
 
     public function handle(ScheduledMessageService $messages, WevlixService $wevlix): int
     {
