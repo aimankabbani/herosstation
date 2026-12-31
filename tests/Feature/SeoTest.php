@@ -83,4 +83,25 @@ class SeoTest extends TestCase
         $this->get('/storage/thumbs/400/hero/missing.jpg.webp')->assertNotFound();
         $this->get('/storage/thumbs/400/media/clip.mp4.webp')->assertRedirect();
     }
+
+    public function test_the_canonical_address_is_https_without_www(): void
+    {
+        $this->get('http://www.heroesstation.org/ar')
+            ->assertSee('<link rel="canonical" href="https://heroesstation.org/ar">', false);
+    }
+
+    public function test_the_command_prepares_the_pictures_of_a_site(): void
+    {
+        Storage::fake('public');
+        $picture = imagecreatetruecolor(1000, 500);
+        ob_start();
+        imagejpeg($picture);
+        Storage::disk('public')->put('hero/command.jpg', ob_get_clean());
+        $this->site(['hero_image_url' => 'hero/command.jpg']);
+
+        $this->artisan('images:prepare')->assertSuccessful();
+
+        Storage::disk('public')->assertExists('thumbs/800/hero/command.jpg.webp');
+        Storage::disk('public')->assertExists('thumbs/1200/hero/command.jpg.jpg');
+    }
 }

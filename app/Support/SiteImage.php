@@ -47,6 +47,19 @@ class SiteImage
             return $target;
         }
 
+        // One picture at a time: a large photo needs a lot of memory while it is open.
+        $lock = @fopen(storage_path('framework/cache/site-image.lock'), 'c');
+        $lock && flock($lock, LOCK_EX);
+
+        // Another visitor may have made it while this one waited.
+        if ($disk->exists($target)) {
+            return $target;
+        }
+
+        if (($limit = self::bytes(ini_get('memory_limit') ?: '-1')) > 0 && $limit < 512 * 1024 * 1024) {
+            @ini_set('memory_limit', '512M');
+        }
+
         $file = $disk->path($path);
         $size = self::resizable($path) && function_exists('imagewebp') ? @getimagesize($file) : false;
 

@@ -3,7 +3,7 @@
 @php
     $locale = app()->getLocale();
     $path = trim($__env->yieldContent('canonical_path', implode('/', array_slice(request()->segments(), 1))), '/');
-    $address = fn ($lang) => url($lang . ($path === '' ? '' : '/' . $path));
+    $address = fn ($lang) => \App\Support\Seo::url($lang . ($path === '' ? '' : '/' . $path));
     $image = $__env->yieldContent('meta_image', e(asset('assets/images/share.jpg')));
 @endphp
 <title>@yield('title', 'Heroes Station')</title>
@@ -30,9 +30,9 @@
 <script type="application/ld+json">{!! json_encode([
     '@context' => 'https://schema.org',
     '@type' => 'EntertainmentBusiness',
-    '@id' => url('/') . '#business',
+    '@id' => \App\Support\Seo::url('/') . '#business',
     'name' => 'Heroes Station',
-    'url' => url('/'),
+    'url' => \App\Support\Seo::url('/'),
     'logo' => asset('assets/images/logo.png'),
     'image' => asset('assets/images/share.jpg'),
     'telephone' => '+963987040707',
