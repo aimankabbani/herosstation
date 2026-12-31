@@ -114,4 +114,11 @@ return [
     'like_on_instagram' => 'Like us on Instagram',
     'like_on_facebook' => 'Like us on Facebook',
     'continue' => 'Continue',
+
+    // Google results and sharing previews
+    'seo_home_title' => 'Heroes Station Damascus | Games and entertainment',
+    'seo_home_description' => 'Heroes Station at Damaskino Mall, Damascus: :activities. Book your activity online.',
+    'seo_site_suffix' => 'Heroes Station Damascus',
+    'seo_default_description' => 'Heroes Station, games and entertainment at Damaskino Mall, Damascus. Book your activity online.',
+    'seo_reserve_description' => 'Book your activity at Heroes Station, Damaskino Mall, Damascus. Choose the activity, date and time.',
 ];

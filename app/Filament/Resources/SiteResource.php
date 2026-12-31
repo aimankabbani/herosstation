@@ -135,6 +135,17 @@ class SiteResource extends Resource
                                     ->nullable(),
                             ]),
 
+                        Forms\Components\Tabs\Tab::make('Google and sharing')
+                            ->schema([
+                                Forms\Components\Placeholder::make('seo_note')
+                                    ->hiddenLabel()
+                                    ->content('Shown in Google results and when the link is shared. If empty, the site name, slogan and About text are used.'),
+                                Forms\Components\TextInput::make('settings.seo_title_ar')->label('Title (AR)')->maxLength(70),
+                                Forms\Components\TextInput::make('settings.seo_title_en')->label('Title (EN)')->maxLength(70),
+                                Forms\Components\Textarea::make('settings.seo_description_ar')->label('Description (AR)')->rows(2)->maxLength(170),
+                                Forms\Components\Textarea::make('settings.seo_description_en')->label('Description (EN)')->rows(2)->maxLength(170),
+                            ]),
+
                         Forms\Components\Tabs\Tab::make('Prices and hours')
                             ->schema([
                                 Forms\Components\Placeholder::make('bot_note')
