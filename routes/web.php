@@ -58,3 +58,6 @@ Route::group([
         Route::get('/{slug}/{page?}', [PageController::class, 'show'])->name('site.page');
     });
 });
+
+// Runs the usual web middleware for unknown addresses, so the 404 page knows who is logged in.
+Route::fallback(fn () => abort(404));
