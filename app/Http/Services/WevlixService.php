@@ -41,8 +41,28 @@ class WevlixService
             $body['variables'] = array_values($values);
         }
 
+        return $this->send('/v1/messages/template', $body);
+    }
+
+    /**
+     * Send free text. WhatsApp only allows it within 24 hours of the customer's last message.
+     *
+     * @return array{accepted: bool, message_id: ?string, error: ?string}
+     */
+    public function sendText(string $phone, string $text, string $clientMessageId): array
+    {
+        return $this->send('/v1/messages/text', [
+            'to' => self::phone($phone), 'text' => $text, 'clientMessageId' => $clientMessageId,
+        ]);
+    }
+
+    /** @return array{accepted: bool, message_id: ?string, error: ?string} */
+    private function send(string $path, array $body): array
+    {
+        $clientMessageId = $body['clientMessageId'];
+
         try {
-            $response = $this->request()->post('/v1/messages/template', $body);
+            $response = $this->request()->post($path, $body);
         } catch (\Throwable $e) {
             Log::warning('Wevlix could not be reached', ['id' => $clientMessageId, 'exception' => $e::class]);
 
@@ -71,6 +91,18 @@ class WevlixService
         }
 
         return $response->successful() ? $response->json('data') : null;
+    }
+
+    /** @return array{ok: bool, status: int, body: mixed} */
+    public function read(string $path, array $query = []): array
+    {
+        try {
+            $response = $this->request()->get($path, $query);
+        } catch (\Throwable) {
+            return ['ok' => false, 'status' => 0, 'body' => null];
+        }
+
+        return ['ok' => $response->successful(), 'status' => $response->status(), 'body' => $response->json()];
     }
 
     /**

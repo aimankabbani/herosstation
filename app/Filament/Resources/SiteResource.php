@@ -134,6 +134,17 @@ class SiteResource extends Resource
                                     ->label('Instagram Link')
                                     ->nullable(),
                             ]),
+
+                        Forms\Components\Tabs\Tab::make('Prices and hours')
+                            ->schema([
+                                Forms\Components\Placeholder::make('bot_note')
+                                    ->hiddenLabel()
+                                    ->content('The WhatsApp bot sends these texts as written. If one is empty, the bot says it does not know and offers your team.'),
+                                Forms\Components\Textarea::make('settings.prices_ar')->label('Prices (AR)')->rows(4)->maxLength(1500),
+                                Forms\Components\Textarea::make('settings.prices_en')->label('Prices (EN)')->rows(4)->maxLength(1500),
+                                Forms\Components\Textarea::make('settings.hours_ar')->label('Opening hours (AR)')->rows(3)->maxLength(1500),
+                                Forms\Components\Textarea::make('settings.hours_en')->label('Opening hours (EN)')->rows(3)->maxLength(1500),
+                            ]),
                     ])
                     ->columnSpanFull(),
             ]);

@@ -21,7 +21,7 @@ Route::middleware('auth')->group(function () {
 
 Route::get('/ratings/{site_id}', [RatingController::class, 'get']);
 
-Route::post('/reserve', [ReservationController::class, 'store'])->name('reserve.store');
+Route::post('/reserve', [ReservationController::class, 'store'])->middleware('throttle:20,1')->name('reserve.store');
 
 Route::group([
     'prefix' => '{locale?}',

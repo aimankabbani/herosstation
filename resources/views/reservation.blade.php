@@ -37,6 +37,22 @@
                     <input type="time" id="reserveTime" name="time" class="form-control" required>
                 </div>
 
+                <!-- Customer's WhatsApp number -->
+                <div class="mb-3">
+                    <label for="customerPhone" class="form-label">{{ __('translate.your_whatsapp') }}</label>
+                    <div class="input-group" dir="ltr">
+                        <select id="countryCode" name="country_code" class="form-select" style="flex: 0 0 120px;" aria-label="Country code">
+                            @foreach ($countries as $country)
+                            <option value="{{ $country->dial_code }}" @selected($country->dial_code === '+963')>
+                                {{ $country->flag }} {{ $country->dial_code }}
+                            </option>
+                            @endforeach
+                        </select>
+                        <input type="tel" id="customerPhone" name="customer_phone" inputmode="numeric" autocomplete="tel-national"
+                            pattern="0?[0-9]{6,12}" maxlength="13" placeholder="9XXXXXXXX" class="form-control"
+                            title="{{ __('translate.whatsapp_invalid') }}" required>
+                    </div>
+                </div>
 
                 <!-- Note -->
                 <div class="mb-3">
@@ -96,6 +112,9 @@
             formData.append('time', reserveTime);
             formData.append('note', note);
             formData.append('phone_number', phoneNumber);
+            formData.append('country_code', document.getElementById('countryCode').value);
+            formData.append('customer_phone', document.getElementById('customerPhone').value);
+            formData.append('locale', '{{ app()->getLocale() }}');
             formData.append('_token', '{{ csrf_token() }}');
 
             try {
@@ -105,6 +124,11 @@
                 });
 
                 const data = await res.json();
+
+                if (res.status === 422 && data.errors?.customer_phone) {
+                    alert("{{ __('translate.whatsapp_invalid') }}");
+                    return;
+                }
 
                 if (data.status) {
                     // Open WhatsApp after saving

@@ -68,6 +68,8 @@ return [
     'reserve_now' => 'احجز الآن',
     'choose_activity' => 'اختر النشاط',
     'choose_time' => 'اختر الوقت',
+    'your_whatsapp' => 'رقم الواتساب الخاص بك',
+    'whatsapp_invalid' => 'أدخل رقم واتساب صحيحاً بدون رمز الدولة.',
     'please_select_time' => 'يرجى اختيار الوقت للحجز',
     'please_select_date' => 'يرجى اختيار التاريخ للحجز',
     'please_select_activity' => 'يرجى اختيار النشاط للحجز',

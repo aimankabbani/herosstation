@@ -69,6 +69,8 @@ return [
 
     'choose_date' => 'Choose date',
     'choose_time' => 'Choose time',
+    'your_whatsapp' => 'Your WhatsApp number',
+    'whatsapp_invalid' => 'Enter a valid WhatsApp number without the country code.',
     'please_select_time' => 'Please select a time for your reservation',
     'please_select_date' => 'Please select a date for your reservation',
     'please_select_activity' => 'Please select an activity to reserve',

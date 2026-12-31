@@ -8,13 +8,25 @@ use Illuminate\Database\Eloquent\Model;
 class Reservation extends Model
 {
     use HasFactory;
+
+    public const NEW = 'new';
+    public const CONFIRMED = 'confirmed';
+    public const CANCELLED = 'cancelled';
+
+    protected $attributes = ['status' => self::NEW];
+
     protected $fillable = [
         'user_id',
         'site_id',
         'date',
         'time',
         'note',
-        'phone_number'
+        'phone_number',
+        'customer_phone',
+        'locale',
+        'status',
+        'requested_date',
+        'requested_time',
     ];
 
     public function site()
