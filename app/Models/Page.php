@@ -30,17 +30,23 @@ class Page extends Model
 
     public function getContentEnAttribute($value)
     {
-        $config = HTMLPurifier_Config::createDefault();
-        $purifier = new HTMLPurifier($config);
-
-        return $purifier->purify($value);
+        return $this->purified($value);
     }
 
     public function getContentArAttribute($value)
     {
-        $config = HTMLPurifier_Config::createDefault();
-        $purifier = new HTMLPurifier($config);
-        
-        return $purifier->purify($value);
+        return $this->purified($value);
+    }
+
+    /** Cleaning is slow, so the result is kept until the text changes. */
+    private function purified($value): string
+    {
+        if (blank($value)) {
+            return '';
+        }
+
+        return cache()->remember('purified_' . sha1($value), now()->addMonth(), function () use ($value) {
+            return (new HTMLPurifier(HTMLPurifier_Config::createDefault()))->purify($value);
+        });
     }
 }

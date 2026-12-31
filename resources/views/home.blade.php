@@ -1,12 +1,36 @@
 @extends('layouts.app')
 
-@section('title', 'Home')
+@php
+$about = $page instanceof \Illuminate\Support\Collection ? $page->get('about-us') : null;
+@endphp
+@section('title', ($site->settings['seo_title_' . app()->getLocale()] ?? null) ?: $site->name . ' | ' . __('translate.seo_site_suffix'))
+@section('meta_description', ($site->settings['seo_description_' . app()->getLocale()] ?? null)
+    ?: Str::limit(Str::squish(html_entity_decode(strip_tags($site->slogan . '. ' . str_replace('<', ' <', $about?->content ?? '')))), 157))
+@section('canonical_path', $site->slug)
+@if ($site->hero_image_url)
+@section('meta_image', \App\Support\SiteImage::url($site->hero_image_url, 1200, 'jpg'))
+@endif
+
+@push('styles')
+<style>
+    #hero {
+        min-height: 85vh;
+        background: var(--hs-black) url('{{ \App\Support\Asset::url('assets/images/hero-bg.webp') }}') center/cover no-repeat;
+        background-blend-mode: luminosity;
+    }
+
+    @media (max-width: 767.98px) {
+        #hero {
+            background-image: url('{{ \App\Support\Asset::url('assets/images/hero-bg-900.webp') }}');
+        }
+    }
+</style>
+@endpush
 
 @section('content')
 
 <section id="hero"
-    class="py-5 d-flex align-items-center"
-    style="min-height: 85vh; background: var(--hs-black) url('{{ asset('assets/images/hero-bg.jpg') }}') center/cover no-repeat; background-blend-mode: luminosity;">
+    class="py-5 d-flex align-items-center">
     <div class="container">
         <div class="row align-items-center g-4 g-lg-5">
             <!-- TEXT -->
@@ -22,14 +46,8 @@
             </div>
             <!-- IMAGE -->
             <div class="col-12 col-lg-6 text-center order-1 order-lg-2 d-none d-lg-block">
-                <img
-                    src="{{ !empty($site->hero_image_url) 
-            ? asset('storage/'.$site->hero_image_url) 
-            : 'https://picsum.photos/600/800?random='.$site->id }}"
-                    alt="Heroes Station"
-                    class="img-fluid rounded-4 shadow-lg"
-                    loading="lazy"
-                    decoding="async">
+                <x-site-image :path="$site->hero_image_url" :alt="$site->name" :widths="[800, 1200]"
+                    sizes="(min-width: 992px) 600px, 1px" class="img-fluid rounded-4 shadow-lg" />
             </div>
 
 
@@ -67,18 +85,8 @@
 
                 <!-- IMAGE LEFT -->
                 <div class="col-12 col-md-6 text-center text-md-start">
-                    <img
-                        src="{{ 
-        $site->media && $site->media->count() > 0 
-            ? asset('storage/'.$site->media->random()->file_path) 
-            : (!empty($site->hero_image_url) 
-                ? asset('storage/'.$site->hero_image_url) 
-                : 'https://picsum.photos/600/800?random='.$site->id) 
-    }}"
-                        alt="Heroes Station"
-                        class="img-fluid rounded-4 shadow-lg"
-                        loading="lazy"
-                        decoding="async">
+                    <x-site-image :path="$site->media->isNotEmpty() ? $site->media->random()->file_path : $site->hero_image_url" :alt="$site->name"
+                        sizes="(min-width: 768px) 600px, 90vw" class="img-fluid rounded-4 shadow-lg" />
                 </div>
 
                 <!-- TEXT RIGHT -->
@@ -163,8 +171,7 @@
             <div class="grid">
                 @foreach($site->media as $media)
                 <div class="portfolio-item">
-                    <img src="{{ $media->file_path ? asset('storage/' . $media->file_path) : $media->url }}"
-                        alt="{{ $media->alt ?? 'Project Image' }}">
+                    <x-site-image :path="$media->file_path ?: $media->url" :alt="$media->alt ?: $site->name" sizes="(min-width: 768px) 400px, 90vw" />
 
                     <div class="overlay">
                         <span>{{ $media->alt ?? '' }}</span>

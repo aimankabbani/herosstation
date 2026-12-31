@@ -19,8 +19,7 @@ class PageController extends Controller
         )
             ->where('slug', $slug)
             ->where('is_published', true)
-            ->get()
-            ->first();
+            ->firstOrFail();
 
         return view('page', compact('page'));
     }

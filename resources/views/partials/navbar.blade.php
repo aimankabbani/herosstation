@@ -1,7 +1,7 @@
 <header class="header" data-dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
     <!-- Logo -->
-    <a href="/" class="logo d-flex align-items-center pt-1">
-        <img src="{{ url(asset('assets/images/logo.png')) }}" width="200" height="100" alt="Logo">
+    <a href="{{ url(app()->getLocale()) }}" class="logo d-flex align-items-center pt-1">
+        <img src="{{ \App\Support\Asset::url('assets/images/logo.webp') }}" width="200" height="100" alt="Heroes Station">
     </a>
 
     <button type="button" class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false" aria-controls="mainNav">
@@ -60,9 +60,6 @@
                 </a>
             </li>
 
-            @php
-            $currentSegment = request()->segment(2) ?? '';
-            @endphp
             <!-- Language Switcher -->
             <li class="nav-item dropdown">
                 <a class="nav-link dropdown-toggle text-white" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static">
@@ -72,7 +69,7 @@
                     @foreach(['en', 'ar'] as $lang)
                     @if(app()->getLocale() !== $lang)
                     <li>
-                        <a class="dropdown-item" href="{{ url($lang . '/' . $currentSegment) }}">
+                        <a class="dropdown-item" href="{{ url(implode('/', [$lang, ...array_slice(request()->segments(), 1)])) }}">
                             {{ strtoupper($lang) }}
                         </a>
                     </li>

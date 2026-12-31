@@ -2,10 +2,8 @@
 
 namespace App\Providers;
 
-use App\Models\GlobalMenu;
 use Illuminate\Support\ServiceProvider;
 use App\Models\Menu;
-use App\Models\Site;
 use Illuminate\Support\Facades\View;
 
 class AppServiceProvider extends ServiceProvider
@@ -25,17 +23,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Only the navbar shows menus. Doing this for every view slowed down each page, the admin most of all.
+        View::composer('partials.navbar', function ($view) {
 
-        app()->singleton('currentSite', function () {
-
-            $slug = request()->segment(2); // or however you detect it
-
-            return Site::where('slug', $slug)->first();
-        });
-
-        View::composer('*', function ($view) {
-
-            $site = app('currentSite');
+            $site = request()->routeIs('site.page') ? View::shared('site') : null;
 
             $cacheKey = 'menus_for_site_' . ($site?->id ?? 'global');
 
@@ -58,7 +49,7 @@ class AppServiceProvider extends ServiceProvider
                     ->get();
             });
 
-            $view->with('globalMenus', $menus);
+            $view->with('globalMenus', $menus->loadMissing('page:id,slug'));
         });
     }
 }

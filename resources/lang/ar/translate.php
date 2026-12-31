@@ -113,4 +113,11 @@ return [
     'like_on_instagram' => 'تابعنا على إنستغرام',
     'like_on_facebook' => 'أعجبني على فيسبوك',
     'continue' => 'متابعة',
+
+    // Google results and sharing previews
+    'seo_home_title' => 'Heroes Station دمشق | صالات ألعاب وأنشطة ترفيهية',
+    'seo_home_description' => 'Heroes Station في داماسكينو مول، دمشق: :activities. احجز نشاطك أونلاين.',
+    'seo_site_suffix' => 'Heroes Station دمشق',
+    'seo_default_description' => 'Heroes Station، صالات ألعاب وأنشطة ترفيهية في داماسكينو مول، دمشق. احجز نشاطك أونلاين.',
+    'seo_reserve_description' => 'احجز نشاطك في Heroes Station، داماسكينو مول، دمشق. اختر النشاط والتاريخ والوقت.',
 ];

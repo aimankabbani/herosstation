@@ -2,6 +2,9 @@
 
 @section('hero_title', $heroTitle ?? 'Welcome to Heroes Stations')
 
+@section('title', __('translate.seo_home_title'))
+@section('meta_description', Str::limit(__('translate.seo_home_description', ['activities' => $sites->pluck('local_name')->implode(app()->getLocale() === 'ar' ? '، ' : ', ')]), 157))
+
 @section('style')
 <style>
     /* Ads banner container */
@@ -31,37 +34,6 @@
         /* center crop */
     }
 
-    #page-loader {
-        position: fixed;
-        inset: 0;
-        background: var(--hs-black);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 9999;
-        transition: opacity .5s ease, visibility .5s ease;
-    }
-
-    #page-loader.hidden {
-        opacity: 0;
-        visibility: hidden;
-    }
-
-    .loader {
-        width: 60px;
-        height: 60px;
-        border: 5px solid var(--hs-border);
-        border-top: 5px solid var(--hs-yellow);
-        border-radius: 50%;
-        animation: spin 1s linear infinite;
-    }
-
-    @keyframes spin {
-        to {
-            transform: rotate(360deg);
-        }
-    }
-
     .reveal-card {
         opacity: 0;
         transform: translateY(40px) scale(0.95);
@@ -83,9 +55,6 @@
 @endsection
 
 @section('content')
-<div id="page-loader">
-    <div class="loader"></div>
-</div>
 @section('ads')
 @if(count($ads))
 <section class="py-2">
@@ -97,12 +66,8 @@
 
                 @foreach($ads as $index => $slide)
                 <div class="carousel-item {{ $index === 0 ? 'active' : '' }}">
-                    <img
-                        src="{{ !empty($slide->image_url) 
-                                    ? asset('storage/'.$slide->image_url) 
-                                    : 'https://picsum.photos/1200/400?random=' . $slide->id }}"
-                        class="ad-banner-img"
-                        alt="Ad Banner">
+                    <x-site-image :path="$slide->image_url" alt="Heroes Station" :widths="[800, 1600]"
+                        sizes="(min-width: 1400px) 1290px, 100vw" :eager="$index === 0" class="ad-banner-img" />
                 </div>
                 @endforeach
 
@@ -132,19 +97,12 @@
             <div class="col-md-4">
                 <a href="{{ url(app()->getLocale() . '/' . $site->slug) }}" class="text-decoration-none">
                     <div class="card site-card shadow-sm h-100 reveal-card">
-                        <img src="{{ 
-    !empty($site->hero_image_url) 
-        ? asset('storage/'.$site->hero_image_url) 
-        : 'https://picsum.photos/600/400?random=' . $site->id 
-}}"
-                            alt="{{ $site->name }}" class="banner">
+                        <x-site-image :path="$site->hero_image_url" :alt="$site->local_name" :widths="[400, 800]"
+                            sizes="(min-width: 768px) 420px, 100vw" class="banner" />
                         <div class="card-body text-center">
-                            <img src="{{ 
-    !empty($site->logo_path) 
-        ? asset('storage/'.$site->logo_path) 
-        : 'https://img.icons8.com/color/96/000000/company.png?text=' . urlencode($site->name) 
-}}" alt="{{ $site->name }}" style="height:50px; margin-bottom:10px;">
-                            <h5>{{ $site->{'name_' . app()->getLocale()} }}</h5>
+                            <img src="{{ $site->logo_path ? \App\Support\SiteImage::url($site->logo_path, 160) : \App\Support\Asset::url('assets/images/logo.webp') }}"
+                                alt="" loading="lazy" decoding="async" style="height:50px; margin-bottom:10px;">
+                            <h2 class="h5 site-name">{{ $site->{'name_' . app()->getLocale()} }}</h2>
                             <p>{{ $site->{'slogan_' . app()->getLocale()} ?? 'Visit this site to learn more.' }}</p>
                             <button class="btn btn-primary btn-visit">{{__('translate.visit_site')}}</button>
                         </div>
@@ -168,12 +126,6 @@
                 card.classList.add('show');
             }, index * 150);
         });
-    });
-</script>
-<script>
-    // Not 'load': that waits for every picture, which leaves phones on a blank screen
-    document.addEventListener('DOMContentLoaded', function() {
-        document.getElementById('page-loader').classList.add('hidden');
     });
 </script>
 @endsection

@@ -7,7 +7,7 @@
     <div class="card shadow p-4" style="width: 100%; max-width: 400px;">
 
         <div class="text-center mb-3">
-            <img src="/assets/images/logo.png" alt="Heroes Station" style="width: 200px; margin: -30px 0;">
+            <img src="{{ \App\Support\Asset::url('assets/images/logo.webp') }}" width="200" height="141" alt="Heroes Station" style="width: 200px; height: auto; margin: -30px 0;">
         </div>
 
         <h1 class="h4 text-center mb-1">{{ $site->local_name }}</h1>

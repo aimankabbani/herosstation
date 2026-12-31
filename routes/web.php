@@ -2,13 +2,22 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\ImageController;
 use App\Http\Controllers\MainSiteController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PhoneNumberController;
 use App\Http\Controllers\RatingController;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\ReserveNow;
+use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->withoutMiddleware('web')->name('sitemap');
+
+Route::get('/storage/thumbs/{width}/{path}.{format}', [ImageController::class, 'show'])
+    ->where(['width' => '[0-9]+', 'path' => '.+', 'format' => 'webp|jpg'])
+    ->withoutMiddleware('web')
+    ->name('image.thumb');
 
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/register', [AuthController::class, 'register']);

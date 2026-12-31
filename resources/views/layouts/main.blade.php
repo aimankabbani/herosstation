@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html data-bs-theme="dark" lang="en">
+<html data-bs-theme="dark" lang="{{ app()->getLocale() }}">
 
 <head>
     <meta charset="UTF-8">
-    <title>Main Website — All Sites</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @include('partials.seo')
 
     <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="{{url('css/custom/custom.css')}}?v=2" rel="stylesheet" />
-    <link rel="stylesheet" href="{{ asset('assets/css/navbar.css') }}?v=3">
-    <link rel="stylesheet" href="{{ asset('assets/css/theme.css') }}?v=1">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('assets/vendor/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('css/custom/custom.css') }}">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('assets/css/navbar.css') }}">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('assets/css/theme.css') }}">
 
     @yield('style')
 
@@ -22,23 +22,18 @@
 
         @yield('ads')
         @if(isset($sites) && $sites->count())
+        <h1 class="visually-hidden">@yield('title')</h1>
         <section class="hero">
             <div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel">
 
                 <div class="carousel-inner">
                     @foreach($sites as $index => $slide)
                     <div class="carousel-item {{ $index === 0 ? 'active' : '' }}">
-                        <img
-                            src="{{ 
-    !empty($slide->hero_image_url) 
-        ? asset('storage/'.$slide->hero_image_url) 
-        : 'https://picsum.photos/600/400?random=' . $slide->id 
-}}"
-                            class="d-block w-100 hero-image"
-                            alt="{{ $slide->name }}">
+                        <x-site-image :path="$slide->hero_image_url" :alt="$slide->local_name" :widths="[800, 1200, 1600]"
+                            sizes="(min-width: 1400px) 1320px, 100vw" :eager="$index === 0" class="d-block w-100 hero-image" />
 
                         <div class="carousel-caption d-flex align-items-center justify-content-center">
-                            <h1>{{ $slide->name ?? 'Welcome to Heroes Stations' }}</h1>
+                            <p class="carousel-title">{{ $slide->name ?? 'Welcome to Heroes Stations' }}</p>
                         </div>
                     </div>
                     @endforeach
@@ -71,7 +66,7 @@
     </footer>
 
     <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ \App\Support\Asset::url('assets/vendor/bootstrap.bundle.min.js') }}" defer></script>
 
     @yield('scripts')
 </body>
