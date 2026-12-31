@@ -104,4 +104,45 @@ class SeoTest extends TestCase
         Storage::disk('public')->assertExists('thumbs/800/hero/command.jpg.webp');
         Storage::disk('public')->assertExists('thumbs/1200/hero/command.jpg.jpg');
     }
+
+    public function test_the_migration_fills_only_empty_texts_and_they_fit(): void
+    {
+        $site = $this->site(['slug' => 'Test-Go-Kart', 'settings' => ['phone_number' => '123', 'seo_title_en' => 'Mine']]);
+        Site::where('slug', 'go-kart')->delete();
+        $site->update(['slug' => 'Go-Kart']);
+
+        $migration = require database_path('migrations/2026_12_31_050000_fill_seo_texts_for_sites.php');
+        $migration->up();
+
+        $settings = $site->fresh()->settings;
+        $this->assertSame('123', $settings['phone_number']);
+        $this->assertSame('Mine', $settings['seo_title_en']);
+        $this->assertStringContainsString('كارتينغ', $settings['seo_title_ar']);
+
+        $texts = (new \ReflectionProperty($migration, 'texts'))->getValue($migration);
+        $this->assertCount(15, $texts);
+        foreach ($texts as $slug => [$titleAr, $titleEn, $descriptionAr, $descriptionEn]) {
+            $this->assertLessThanOrEqual(60, max(mb_strlen($titleAr), mb_strlen($titleEn)), $slug);
+            $this->assertLessThanOrEqual(155, max(mb_strlen($descriptionAr), mb_strlen($descriptionEn)), $slug);
+        }
+
+        $migration->down();
+        $this->assertSame(['phone_number' => '123', 'seo_title_en' => 'Mine'], $site->fresh()->settings);
+    }
+
+    public function test_pages_are_sent_compressed(): void
+    {
+        $response = $this->get('/ar', ['Accept-Encoding' => 'gzip'])->assertOk()->assertHeader('Content-Encoding', 'gzip');
+
+        $this->assertStringContainsString('</html>', gzdecode($response->getContent()));
+        $this->get('/ar', ['Accept-Encoding' => ''])->assertHeaderMissing('Content-Encoding');
+    }
+
+    public function test_the_compressed_bootstrap_files_match_the_originals(): void
+    {
+        foreach (['bootstrap.min.css', 'bootstrap.bundle.min.js'] as $file) {
+            $path = public_path("assets/vendor/{$file}");
+            $this->assertSame(file_get_contents($path), gzdecode(file_get_contents("{$path}.gz")));
+        }
+    }
 }

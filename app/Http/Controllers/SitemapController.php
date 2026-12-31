@@ -29,8 +29,8 @@ class SitemapController extends Controller
             $entries->push(['path' => '/' . $page->slug, 'updated' => $page->updated_at]);
         }
 
-        return response()
-            ->view('sitemap', ['entries' => $entries])
+        // The first line is added here: PHP with short tags on would read it as code in the view.
+        return response('<?xml version="1.0" encoding="UTF-8"?>' . "\n" . view('sitemap', ['entries' => $entries])->render())
             ->header('Content-Type', 'application/xml; charset=UTF-8');
     }
 }

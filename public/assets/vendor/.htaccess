@@ -1,0 +1,25 @@
+# Bootstrap has ready-made compressed copies, used also when the server can't compress by itself.
+# After replacing a file here, run: gzip -9 -k -n -f bootstrap.min.css bootstrap.bundle.min.js
+<IfModule mod_mime.c>
+    <IfModule mod_rewrite.c>
+        AddEncoding gzip .gz
+        <FilesMatch "\.css\.gz$">
+            ForceType text/css
+        </FilesMatch>
+        <FilesMatch "\.js\.gz$">
+            ForceType text/javascript
+        </FilesMatch>
+
+        RewriteEngine On
+        RewriteCond %{HTTP:Accept-Encoding} gzip
+        RewriteCond %{REQUEST_FILENAME}.gz -s
+        RewriteRule ^(.+)\.css$ $1.css.gz [L]
+        RewriteCond %{HTTP:Accept-Encoding} gzip
+        RewriteCond %{REQUEST_FILENAME}.gz -s
+        RewriteRule ^(.+)\.js$ $1.js.gz [L]
+
+        <IfModule mod_headers.c>
+            Header append Vary Accept-Encoding
+        </IfModule>
+    </IfModule>
+</IfModule>

@@ -7,8 +7,8 @@
     $image = $__env->yieldContent('meta_image', e(asset('assets/images/share.jpg')));
 @endphp
 <title>@yield('title', 'Heroes Station')</title>
-<link rel="icon" href="{{ \App\Support\Asset::url('favicon.ico') }}" sizes="48x48">
-<link rel="apple-touch-icon" href="{{ \App\Support\Asset::url('apple-touch-icon.png') }}">
+<link rel="icon" href="{{ \App\Support\Asset::url('assets/images/favicon.ico') }}" sizes="48x48">
+<link rel="apple-touch-icon" href="{{ \App\Support\Asset::url('assets/images/apple-touch-icon.png') }}">
 <meta name="theme-color" content="#0b0b0b">
 @hasSection('noindex')
 <meta name="robots" content="noindex">
