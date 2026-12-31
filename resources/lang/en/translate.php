@@ -121,4 +121,9 @@ return [
     'seo_site_suffix' => 'Heroes Station Damascus',
     'seo_default_description' => 'Heroes Station, games and entertainment at Damaskino Mall, Damascus. Book your activity online.',
     'seo_reserve_description' => 'Book your activity at Heroes Station, Damaskino Mall, Damascus. Choose the activity, date and time.',
+
+    // Page not found (404)
+    'not_found_title' => "Page not found",
+    'not_found_text' => "This page doesn't exist or has moved. The games are still on, so head back and pick one.",
+    'back_home' => "Back to home",
 ];
