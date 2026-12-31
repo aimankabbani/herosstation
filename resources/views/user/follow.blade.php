@@ -7,7 +7,7 @@
     <div class="card shadow p-4 text-center" style="width: 100%; max-width: 400px;">
 
         <div class="mb-3">
-            <img src="/images/herosstaion_logo.png" alt="Heroes Station" style="width: 100px;">
+            <img src="/assets/images/logo.png" alt="Heroes Station" style="width: 200px; margin: -30px 0;">
         </div>
 
         <h1 class="h4 mb-2">{{ __('translate.thank_you') }}</h1>

@@ -34,7 +34,7 @@
     #page-loader {
         position: fixed;
         inset: 0;
-        background: #ffffff;
+        background: var(--hs-black);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -50,8 +50,8 @@
     .loader {
         width: 60px;
         height: 60px;
-        border: 5px solid #eee;
-        border-top: 5px solid #2c3e50;
+        border: 5px solid var(--hs-border);
+        border-top: 5px solid var(--hs-yellow);
         border-radius: 50%;
         animation: spin 1s linear infinite;
     }
@@ -146,7 +146,7 @@
 }}" alt="{{ $site->name }}" style="height:50px; margin-bottom:10px;">
                             <h5>{{ $site->{'name_' . app()->getLocale()} }}</h5>
                             <p>{{ $site->{'slogan_' . app()->getLocale()} ?? 'Visit this site to learn more.' }}</p>
-                            <button class="btn btn-primary btn-visit" style="background-color: {{ $site->branding['primary_color'] ?? '#2c3e50' }}; border:none;">{{__('translate.visit_site')}}</button>
+                            <button class="btn btn-primary btn-visit">{{__('translate.visit_site')}}</button>
                         </div>
                     </div>
                 </a>

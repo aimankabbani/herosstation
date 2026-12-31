@@ -6,7 +6,7 @@
 
 <section id="hero"
     class="py-5 d-flex align-items-center"
-    style="min-height: 85vh; background: url('{{ asset('assets/images/hero-bg.jpg') }}') center/cover no-repeat;">
+    style="min-height: 85vh; background: var(--hs-black) url('{{ asset('assets/images/hero-bg.jpg') }}') center/cover no-repeat; background-blend-mode: luminosity;">
     <div class="container">
         <div class="row align-items-center g-4 g-lg-5">
             <!-- TEXT -->
@@ -121,8 +121,7 @@
         <div class="row g-4 justify-content-center">
             @foreach ($site->services as $service)
             <div class="col-12 col-md-6 col-lg-4">
-                <div class="card h-100 text-center p-4 shadow-sm border-0"
-                    style="background-color: #101624; color: #fff;">
+                <div class="card h-100 text-center p-4 shadow-sm">
                     <h3 class="fw-bold mb-2">
                         {!! app()->getLocale() === 'ar' ? $service->title_ar : $service->title_en !!}
                     </h3>
@@ -183,7 +182,7 @@ $siteId = $site->id ?? 1;
 @endphp
 <section class="py-5">
     <div class="container">
-        <div id="rating-{{ $siteId }}" class="mb-5 p-4 rounded shadow-sm" style="background:#fff; border:1px solid #eee;">
+        <div id="rating-{{ $siteId }}" class="panel mb-5 p-4 rounded shadow-sm">
             <h4 class="fw-bold mb-3 text-yellow">{{ __('translate.rate_this_site') }}</h4>
 
             <form id="ratingForm-{{ $siteId }}">
@@ -213,19 +212,19 @@ $siteId = $site->id ?? 1;
 
             <!-- Last 5 Reviews -->
             @if($lastReviews->count() > 0)
-            <h5 class="fw-bold mb-3" style="color:#023047;">{{ __('translate.latest_reviews') }}</h5>
+            <h5 class="fw-bold mb-3">{{ __('translate.latest_reviews') }}</h5>
             <div class="row g-3">
                 @foreach($lastReviews as $review)
                 <div class="col-md-12">
                     <div class="card p-3 shadow-sm" style="border-radius:10px; text-align:start;">
                         <div class="d-flex align-items-center gap-3 mb-2">
                             <!-- User avatar or initials -->
-                            <div class="flex-shrink-0" style="width:40px; height:40px; border-radius:50%; background:#FFB703; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:bold;">
+                            <div class="flex-shrink-0" style="width:40px; height:40px; border-radius:50%; background:var(--hs-yellow); color:#000; display:flex; align-items:center; justify-content:center; font-weight:bold;">
                                 {{ strtoupper(substr($review->user->name,0,1)) }}
                             </div>
                             <div>
                                 <strong>{{ $review->user->name }}</strong>
-                                <div class="stars" style="color:#FFB703; font-size:1rem;">
+                                <div class="stars" style="color:var(--hs-yellow); font-size:1rem;">
                                     @for($i=1; $i<=5; $i++)
                                         <span>{{ $i <= $review->stars ? '★' : '☆' }}</span>
                                         @endfor
@@ -233,7 +232,7 @@ $siteId = $site->id ?? 1;
                             </div>
                         </div>
                         @if($review->note)
-                        <p class="mb-1" style="color:#555;">{{ $review->note }}</p>
+                        <p class="mb-1">{{ $review->note }}</p>
                         @endif
                         <small class="text-muted">{{ $review->created_at->diffForHumans() }}</small>
                     </div>
@@ -383,7 +382,7 @@ $siteId = $site->id ?? 1;
                         <div class="mb-3">
                             <textarea class="form-control" placeholder="{{__('translate.your_message')}}" rows="5"></textarea>
                         </div>
-                        <button type="submit" class="btn btn-yellow rounded-pill text-muted">{{__('translate.send_message')}}</button>
+                        <button type="submit" class="btn btn-yellow rounded-pill">{{__('translate.send_message')}}</button>
 
                     </form>
                 </div>

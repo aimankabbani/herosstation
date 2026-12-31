@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}"
+<html data-bs-theme="dark" lang="{{ app()->getLocale() }}"
       dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 
 <head>
@@ -24,6 +24,7 @@
     <link
         rel="stylesheet"
         href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="{{ asset('assets/css/theme.css') }}?v=1">
 
 
     <!-- Alpine -->
@@ -34,7 +35,7 @@
     <!-- <script src="https://cdn.tailwindcss.com"></script> -->
 </head>
 
-<body class="font-sans antialiased bg-gray-100">
+<body class="font-sans antialiased">
 
     <!-- Mobile overlay for sidebar -->
     <div

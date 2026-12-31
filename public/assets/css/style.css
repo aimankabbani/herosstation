@@ -3,23 +3,21 @@
 ======================= */
 
 :root {
-    --primary: #ff4a17;
+    --primary: var(--hs-yellow);
     --secondary: #1a1a1a;
 
-    --bg: rgb(7 14 30);
+    --bg: var(--hs-black);
     --bg-soft: #f9f9f9;
 
     --text: #111111;
-    --text-muted: #777777;
+    --text-muted: var(--hs-muted);
 
     --card-bg: #ffffff;
     --border: #eaeaea;
 
     --transition: 0.3s ease-in-out;
 
-    --text-yellow: #fec544;
-
-    --bg-footer: #0a101e;
+    --bg-footer: #000;
 }
 body[dir="rtl"] {
     direction: rtl;
@@ -152,14 +150,14 @@ a {
     padding: 14px 32px;
     border-radius: 50px;
     background: var(--primary);
-    color: #fff;
+    color: #000;
     font-weight: 600;
     transition: all var(--transition);
 }
 
 .btn-primary:hover {
     transform: translateY(-2px);
-    box-shadow: 0 20px 40px rgba(255, 74, 23, 0.25);
+    box-shadow: 0 20px 40px rgb(255 241 0 / 20%);
 }
 
 /* =======================
@@ -198,8 +196,8 @@ section {
     padding: 50px 30px;
     border-radius: 3px;
     transition: all 0.4s ease;
-    border: 1px solid #232935;
-    background-color: #101624;
+    border: 1px solid var(--hs-border);
+    background-color: var(--hs-surface);
 }
 
 .card h3 {
@@ -347,12 +345,12 @@ section {
 .footer-social a img {
     width: 42px;
     height: 42px;
-    filter: brightness(0.3);
+    filter: grayscale(1);
     transition: filter var(--transition);
 }
 
 .footer-social a:hover img {
-    filter: brightness(1);
+    filter: none;
 }
 
 .footer-copy {

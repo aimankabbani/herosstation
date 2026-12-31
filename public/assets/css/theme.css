@@ -1,0 +1,113 @@
+/* Heroes Station colors, taken from the logo: yellow, black and light grey.
+   Loaded after Bootstrap on every public page. Change a color here only. */
+:root,
+[data-bs-theme="dark"] {
+    --hs-yellow: #fff100;
+    --hs-yellow-hover: #e6d900;
+    --hs-black: #0b0b0b;
+    --hs-surface: #161616;
+    --hs-field: #212121;
+    --hs-border: #333333;
+    --hs-field-border: #707070;
+    --hs-grey: #e6e6e4;
+    --hs-muted: #a8a8a5;
+
+    --text-yellow: var(--hs-yellow);
+
+    --bs-body-bg: var(--hs-black);
+    --bs-body-color: var(--hs-grey);
+    --bs-secondary-color: var(--hs-muted);
+    --bs-border-color: var(--hs-border);
+    --bs-link-color-rgb: 255, 241, 0;
+    --bs-link-hover-color-rgb: 230, 217, 0;
+    --bs-secondary-rgb: 168, 168, 165;
+    --bs-warning-rgb: 255, 241, 0;
+    --bs-danger-rgb: 234, 134, 143; /* readable on black */
+}
+
+body {
+    background-color: var(--hs-black);
+    color: var(--hs-grey);
+}
+
+/* Buttons */
+.btn-warning,
+.btn-primary,
+.btn-yellow {
+    --bs-btn-color: #000;
+    --bs-btn-bg: var(--hs-yellow);
+    --bs-btn-border-color: var(--hs-yellow);
+    --bs-btn-hover-color: #000;
+    --bs-btn-hover-bg: var(--hs-yellow-hover);
+    --bs-btn-hover-border-color: var(--hs-yellow-hover);
+    --bs-btn-active-color: #000;
+    --bs-btn-active-bg: var(--hs-yellow-hover);
+    --bs-btn-active-border-color: var(--hs-yellow-hover);
+    --bs-btn-disabled-color: var(--hs-muted);
+    --bs-btn-disabled-bg: var(--hs-border);
+    --bs-btn-disabled-border-color: var(--hs-border);
+    --bs-btn-disabled-opacity: 1;
+    --bs-btn-focus-shadow-rgb: 255, 241, 0;
+    font-weight: 700;
+}
+
+/* Form fields */
+.form-control,
+.form-select {
+    background-color: var(--hs-field);
+    border-color: var(--hs-field-border);
+    color: #fff;
+}
+
+.form-control::placeholder {
+    color: var(--hs-muted);
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: var(--hs-field);
+    border-color: var(--hs-yellow);
+    box-shadow: 0 0 0 0.2rem rgb(255 241 0 / 25%);
+    color: #fff;
+}
+
+.form-check-input {
+    background-color: var(--hs-field);
+    border-color: var(--hs-field-border);
+}
+
+.form-check-input:focus {
+    border-color: var(--hs-yellow);
+    box-shadow: 0 0 0 0.2rem rgb(255 241 0 / 25%);
+}
+
+.form-check-input:checked {
+    background-color: var(--hs-yellow);
+    border-color: var(--hs-yellow);
+}
+
+.form-check-input:checked[type="radio"] {
+    --bs-form-check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%23000'/%3e%3c/svg%3e");
+}
+
+/* Cards, windows and menus */
+.card,
+.panel {
+    --bs-card-bg: var(--hs-surface);
+    --bs-card-color: var(--hs-grey);
+    background-color: var(--hs-surface);
+    border: 1px solid var(--hs-border);
+    color: var(--hs-grey);
+}
+
+.modal-content {
+    --bs-modal-bg: var(--hs-surface);
+    --bs-modal-color: var(--hs-grey);
+    --bs-modal-border-color: var(--hs-border);
+}
+
+.dropdown-menu {
+    --bs-dropdown-bg: var(--hs-surface);
+    --bs-dropdown-link-active-bg: var(--hs-yellow);
+    --bs-dropdown-link-active-color: #000;
+}

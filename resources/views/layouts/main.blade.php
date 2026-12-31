@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html data-bs-theme="dark" lang="en">
 
 <head>
     <meta charset="UTF-8">
@@ -8,8 +8,9 @@
 
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="{{url('css/custom/custom.css')}}" rel="stylesheet" />
-    <link rel="stylesheet" href="{{ asset('assets/css/navbar.css') }}?v=2">
+    <link href="{{url('css/custom/custom.css')}}?v=2" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ asset('assets/css/navbar.css') }}?v=3">
+    <link rel="stylesheet" href="{{ asset('assets/css/theme.css') }}?v=1">
 
     @yield('style')
 
