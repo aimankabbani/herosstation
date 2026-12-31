@@ -34,6 +34,9 @@ return [
     'your_subject' => 'الموضوع',
     'your_message' => 'رسالتك',
     'send_message' => 'إرسال الرسالة',
+    'email_invalid' => 'أدخل بريداً إلكترونياً صحيحاً.',
+    'text_too_long' => 'هذا النص طويل جداً.',
+    'message_sent' => 'شكراً لك! وصلتنا رسالتك وسنرد عليك عبر البريد الإلكتروني.',
     'your_password' => 'كلمة السر',
 
     /* Info */

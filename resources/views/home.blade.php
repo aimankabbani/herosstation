@@ -374,20 +374,40 @@ $siteId = $site->id ?? 1;
 
             <!-- Left Column - Form -->
             <div class="col-12 col-lg-6">
-                <div class="contact-form">
+                <div class="contact-form" id="contact-form" style="scroll-margin-top: 90px;">
                     <h3 class="mb-4">{{__('translate.contact_us_title')}}</h3>
-                    <form>
-                        <div class="mb-3">
-                            <input type="text" class="form-control" placeholder="{{__('translate.your_name')}}">
+                    @if (session('contact_sent'))
+                    <div class="alert alert-success" role="status">{{ __('translate.message_sent') }}</div>
+                    @endif
+                    <form action="{{ route('contact.send', ['locale' => app()->getLocale()]) }}" method="POST">
+                        @csrf
+                        <input type="hidden" name="site_id" value="{{ $site->id }}">
+                        {{-- Hidden from people, to catch spam scripts --}}
+                        <div class="d-none" aria-hidden="true">
+                            <input type="text" name="leave_empty" tabindex="-1" autocomplete="off">
                         </div>
                         <div class="mb-3">
-                            <input type="email" class="form-control" placeholder="{{__('translate.your_email')}}">
+                            <input type="text" name="name" maxlength="255" class="form-control @error('name', 'contact') is-invalid @enderror"
+                                placeholder="{{__('translate.your_name')}}" aria-label="{{__('translate.your_name')}}" autocomplete="name"
+                                value="{{ old('name') }}" required>
+                            @error('name', 'contact') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
                         <div class="mb-3">
-                            <input type="text" class="form-control" placeholder="{{__('translate.your_subject')}}">
+                            <input type="email" name="email" maxlength="255" class="form-control @error('email', 'contact') is-invalid @enderror"
+                                placeholder="{{__('translate.your_email')}}" aria-label="{{__('translate.your_email')}}" autocomplete="email"
+                                value="{{ old('email') }}" required>
+                            @error('email', 'contact') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
                         <div class="mb-3">
-                            <textarea class="form-control" placeholder="{{__('translate.your_message')}}" rows="5"></textarea>
+                            <input type="text" name="subject" maxlength="255" class="form-control @error('subject', 'contact') is-invalid @enderror"
+                                placeholder="{{__('translate.your_subject')}}" aria-label="{{__('translate.your_subject')}}"
+                                value="{{ old('subject') }}">
+                            @error('subject', 'contact') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+                        <div class="mb-3">
+                            <textarea name="message" maxlength="5000" class="form-control @error('message', 'contact') is-invalid @enderror"
+                                placeholder="{{__('translate.your_message')}}" aria-label="{{__('translate.your_message')}}" rows="5" required>{{ old('message') }}</textarea>
+                            @error('message', 'contact') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
                         <button type="submit" class="btn btn-yellow rounded-pill">{{__('translate.send_message')}}</button>
 

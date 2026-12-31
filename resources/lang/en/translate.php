@@ -34,6 +34,9 @@ return [
     'your_subject' => 'Your Subject',
     'your_message' => 'Your Message',
     'send_message' => 'Send Message',
+    'email_invalid' => 'Enter a valid email address.',
+    'text_too_long' => 'This text is too long.',
+    'message_sent' => 'Thank you! We received your message and will reply by email.',
     'your_password' => 'Password',
 
     /* Info */

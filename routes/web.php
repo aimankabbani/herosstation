@@ -42,7 +42,7 @@ Route::group([
 
     Route::get('/', [MainSiteController::class, 'index'])->name('main.index');
 
-    Route::post('/contact/send', [ContactController::class, 'send'])->name('contact.send');
+    Route::post('/contact/send', [ContactController::class, 'send'])->middleware('throttle:20,1')->name('contact.send');
 
     Route::prefix('customer')->group(function () {
         Route::get('/{station}', [PhoneNumberController::class, 'show'])->name('customer.form');
