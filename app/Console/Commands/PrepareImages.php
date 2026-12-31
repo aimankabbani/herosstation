@@ -35,7 +35,11 @@ class PrepareImages extends Command
 
         $made = 0;
 
-        foreach ($jobs as [$path, $width, $format]) {
+        $this->info("Preparing {$jobs->count()} pictures. This can take a few minutes.");
+
+        foreach ($jobs as $index => [$path, $width, $format]) {
+            $this->line(($index + 1) . "/{$jobs->count()} {$path} ({$width})");
+
             if (Storage::disk('public')->exists($path) && SiteImage::make($path, $width, $format)) {
                 $made++;
             } else {
