@@ -31,6 +31,7 @@ class SeoTest extends TestCase
             ->assertSee('hreflang="ar" href="' . url('ar/Test-Hall') . '"', false);
 
         $this->get('/ar')->assertOk()->assertSee('<html data-bs-theme="dark" lang="ar">', false)->assertSee('صالة تجريبية');
+        $this->get('/')->assertSee('<meta name="google-site-verification"', false);
         $this->get('/')->assertOk()->assertSee('<link rel="canonical" href="' . url('ar') . '">', false);
         $this->get('/ar/reserve-now')->assertOk()->assertSee('rel="canonical"', false);
     }

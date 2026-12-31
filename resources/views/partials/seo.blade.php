@@ -13,6 +13,8 @@
 @hasSection('noindex')
 <meta name="robots" content="noindex">
 @else
+{{-- Proves to Google Search Console that this site is ours. Removing it ends the access. --}}
+<meta name="google-site-verification" content="22u-HO5WhHZqjSkpO2c_5PjNk1osy8LB2a1NyGxB_Ck">
 <meta name="description" content="@yield('meta_description', __('translate.seo_default_description'))">
 <link rel="canonical" href="{{ $address($locale) }}">
 <link rel="alternate" hreflang="ar" href="{{ $address('ar') }}">
