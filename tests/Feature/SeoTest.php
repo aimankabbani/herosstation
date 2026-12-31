@@ -139,6 +139,13 @@ class SeoTest extends TestCase
         $this->get('/ar', ['Accept-Encoding' => ''])->assertHeaderMissing('Content-Encoding');
     }
 
+    public function test_the_admin_panel_keeps_its_script(): void
+    {
+        $page = $this->get('/admin/login', ['Accept-Encoding' => 'gzip'])->assertOk()->assertHeaderMissing('Content-Encoding');
+
+        $this->assertStringContainsString('/livewire/livewire', $page->getContent());
+    }
+
     public function test_the_compressed_bootstrap_files_match_the_originals(): void
     {
         foreach (['bootstrap.min.css', 'bootstrap.bundle.min.js'] as $file) {

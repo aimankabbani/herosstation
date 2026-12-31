@@ -13,7 +13,9 @@ class CompressPage
     {
         $response = $next($request);
 
-        if (! $response instanceof Response
+        // Livewire adds its script to admin pages after this point, and cannot add it to a compressed page.
+        if ($request->is('admin', 'admin/*')
+            || ! $response instanceof Response
             || ! in_array('gzip', $request->getEncodings(), true)
             || $response->headers->has('Content-Encoding')
             || ini_get('zlib.output_compression')

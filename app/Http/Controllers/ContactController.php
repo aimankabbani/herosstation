@@ -2,29 +2,40 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Contact;
+use App\Models\Site;
 use Illuminate\Http\Request;
-use Mail; // optional if you want to send email
+use Illuminate\Support\Facades\Validator;
 
 class ContactController extends Controller
 {
-    public function send(Request $request)
+    public function send(Request $request, string $locale)
     {
-        // Validate the form
-        $request->validate([
+        $site = Site::findOrFail($request->integer('site_id'));
+        $back = redirect()->to(route('site.page', ['locale' => $locale, 'slug' => $site->slug]) . '#contact-form');
+
+        // People do not see this field, so only a spam script fills it in.
+        if ($request->filled('leave_empty')) {
+            return $back->with('contact_sent', true);
+        }
+
+        $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
-            'email' => 'required|email',
-            'message' => 'required|string',
+            'email' => 'required|string|email|max:255',
+            'subject' => 'nullable|string|max:255',
+            'message' => 'required|string|max:5000',
+        ], [
+            'required' => __('translate.field_required'),
+            'email' => __('translate.email_invalid'),
+            'max' => __('translate.text_too_long'),
         ]);
 
-        // Option 1: save to database (you can create a Contact model/table)
-        // Contact::create($request->all());
+        if ($validator->fails()) {
+            return $back->withErrors($validator, 'contact')->withInput($request->only('name', 'email', 'subject', 'message'));
+        }
 
-        // Option 2: send email (configure mail in .env)
-        /*
-        Mail::to('info@yourdomain.com')->send(new ContactMail($request->all()));
-        */
+        Contact::create($validator->validated() + ['site_id' => $site->id]);
 
-        // Redirect back with success message
-        return back()->with('success', 'Your message has been sent successfully!');
+        return $back->with('contact_sent', true);
     }
 }
